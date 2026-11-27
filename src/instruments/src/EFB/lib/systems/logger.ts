@@ -39,7 +39,7 @@ class AcDiagnosticLogger {
     }
 
     private installGlobalHandlers(): void {
-        if (typeof window === "undefined") return;
+        if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
         window.addEventListener("error", (ev) => {
             this.error("WINDOW", `${ev.message} (${ev.filename}:${ev.lineno})`);
         });
