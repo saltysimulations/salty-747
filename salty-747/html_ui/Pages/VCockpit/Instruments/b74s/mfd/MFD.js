@@ -27244,10 +27244,13 @@ class BingComponent extends DisplayComponent {
 /** The default resolution of the Bing Map along both horizontal and vertical axes, in pixels. */
 BingComponent.DEFAULT_RESOLUTION = 1024;
 BingComponent.DEFAULT_WEATHER_COLORS = [
-    [BingComponent.hexaToRGBAColor('#00000000'), 0.5],
-    [BingComponent.hexaToRGBAColor('#004d00ff'), 2.75],
-    [BingComponent.hexaToRGBAColor('#cb7300ff'), 12.5],
-    [BingComponent.hexaToRGBAColor('#ff0000ff'), 12.5]
+    [BingComponent.hexaToRGBAColor('#00000000'), 0.08],
+    [BingComponent.hexaToRGBAColor('#00c800ff'), 0.25],
+    [BingComponent.hexaToRGBAColor('#00ff00ff'), 0.75],
+    [BingComponent.hexaToRGBAColor('#ffee00ff'), 1.5],
+    [BingComponent.hexaToRGBAColor('#ff8c00ff'), 3.0],
+    [BingComponent.hexaToRGBAColor('#ff1414ff'), 5.5],
+    [BingComponent.hexaToRGBAColor('#ff00ffff'), 8.0]
 ];
 BingComponent.POSITION_RADIUS_INHIBIT_FRAMES = 10;
 
@@ -67996,15 +67999,40 @@ class TerrainBlock extends DisplayComponent {
  * Displays TCAS / TFC modes in cyan and amber colors at the bottom left side of the ND display.
  */
 class WeatherRadarBlock extends DisplayComponent {
+    constructor(props) {
+        super(props);
+        this.modeText = Subject.create('WX');
+        this.tiltText = Subject.create('- 2.50A');
+        this.gainText = Subject.create('CAL');
+        this.pollTimer = window.setInterval(() => {
+            const side = SimVar.GetSimVarValue('L:SALTY_WXR_LR', SimVarValueType.Bool) === 1 ? 'R' : 'L';
+            const modeCode = SimVar.GetSimVarValue(`L:SALTY_WXR_MODE_${side}`, SimVarValueType.Number);
+            const auto = SimVar.GetSimVarValue('L:SALTY_WXR_AUTO', SimVarValueType.Bool) === 1;
+            const gcs = SimVar.GetSimVarValue('L:SALTY_WXR_GCS', SimVarValueType.Bool) === 1;
+            const tilt = SimVar.GetSimVarValue(`L:SALTY_WXR_TILT_${side}`, SimVarValueType.Number);
+            const gain = SimVar.GetSimVarValue(`L:SALTY_WXR_GAIN_${side}`, SimVarValueType.Number);
+            const modeLabel = modeCode === 2 ? 'WX+T' : modeCode === 3 ? 'MAP' : modeCode === 4 ? 'TEST' : modeCode === 5 ? 'TFR' : 'WX';
+            this.modeText.set(gcs ? `${modeLabel} GCS` : modeLabel);
+            const sign = tilt >= 0 ? '+ ' : '- ';
+            this.tiltText.set(`${sign}${Math.abs(tilt).toFixed(2)}${auto ? 'A' : ''}`);
+            this.gainText.set(Math.abs(gain) < 0.5 ? 'CAL' : (gain > 0 ? `+${Math.round(gain)}` : `${Math.round(gain)}`));
+        }, 250);
+    }
+    destroy() {
+        if (this.pollTimer) {
+            window.clearInterval(this.pollTimer);
+        }
+        super.destroy();
+    }
     /** @inheritdoc */
     render() {
         return (FSComponent.buildComponent("div", { class: {
                 'wxr-block-container': true,
                 'hidden': this.props.ndDataProvider.showWxr.map(x => !x),
             } },
-            FSComponent.buildComponent("div", { class: "wxr-mode" }, "WX"),
-            FSComponent.buildComponent("div", { class: "wxr-mode radar-tilt" }, "- 2.50A"),
-            FSComponent.buildComponent("div", { class: "wxr-mode radar-gain" }, "\u00A00")));
+            FSComponent.buildComponent("div", { class: "wxr-mode" }, this.modeText),
+            FSComponent.buildComponent("div", { class: "wxr-mode radar-tilt" }, this.tiltText),
+            FSComponent.buildComponent("div", { class: "wxr-mode radar-gain" }, this.gainText)));
     }
 }
 
@@ -81186,6 +81214,10 @@ class SaltyCasAlerts {
             { id: 'salty-rat', msg: 'RAT UNLOCKED', type: AnnunciationType.Advisory, check: () => SimVar.GetSimVarValue('L:SALTY_RAT_DEPLOYED', SimVarValueType.Bool) === 1 },
             { id: 'salty-util-l', msg: 'ELEC UTIL BUS L', type: AnnunciationType.Advisory, check: () => SimVar.GetSimVarValue('L:SALTY_UTILITY_PWR_L', SimVarValueType.Bool) === 1 },
             { id: 'salty-util-r', msg: 'ELEC UTIL BUS R', type: AnnunciationType.Advisory, check: () => SimVar.GetSimVarValue('L:SALTY_UTILITY_PWR_R', SimVarValueType.Bool) === 1 },
+            { id: 'salty-gpws-flap', msg: 'GPWS FLAP OVRD', type: AnnunciationType.Advisory, check: () => SimVar.GetSimVarValue('L:SALTY_GPWS_FLAP_OVRD', SimVarValueType.Bool) === 1 },
+            { id: 'salty-gpws-gear', msg: 'GPWS GEAR OVRD', type: AnnunciationType.Advisory, check: () => SimVar.GetSimVarValue('L:SALTY_GPWS_GEAR_OVRD', SimVarValueType.Bool) === 1 },
+            { id: 'salty-gpws-terr', msg: 'GPWS TERR OVRD', type: AnnunciationType.Advisory, check: () => SimVar.GetSimVarValue('L:SALTY_GPWS_TERR_OVRD', SimVarValueType.Bool) === 1 },
+            { id: 'salty-gpws-gs', msg: 'G/S INHIBIT', type: AnnunciationType.Advisory, check: () => SimVar.GetSimVarValue('L:SALTY_GPWS_GS_INHIBIT', SimVarValueType.Bool) === 1 },
         ];
         const bindings = defs.map(d => {
             registrar.register({ uuid: d.id, message: d.msg, debounceTime: 250 });

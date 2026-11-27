@@ -42310,23 +42310,42 @@ class BoeingWeightAndBalanceManager {
             SimVar.SetSimVarValue("L:SALTY_EFB_FUEL_WEIGHT", "kg", newFuelWeight);
         });
 
-        this.bus.getSubscriber().on("efb_pax_count").whenChanged().handle((pax) => this.paxCount.set(pax));
+        this._efbQueue = Promise.resolve();
+        this._efbReady = false;
+        const enqueueEfbUpdate = (fn) => {
+            this._efbQueue = this._efbQueue.then(async () => {
+                while (this.isProcessing.get()) {
+                    await Wait.awaitDelay(100);
+                }
+                fn();
+                await Wait.awaitDelay(50);
+            });
+        };
+        this.bus.getSubscriber().on("efb_pax_count").whenChanged().handle((pax) => {
+            if (this._efbReady || pax > 0) {
+                enqueueEfbUpdate(() => this.paxCount.set(pax));
+            }
+        });
         this.bus.getSubscriber().on("efb_cargo_weight").whenChanged().handle((cargo) => {
-            if (cargo !== 0) {
-                this.cargoWeight.set(cargo);
+            if (this._efbReady || cargo > 0) {
+                enqueueEfbUpdate(() => this.cargoWeight.set(cargo));
             }
         });
         this.bus.getSubscriber().on("efb_zfw").whenChanged().handle((zfw) => {
-            if (zfw !== 0) {
-                this.zfw.set(zfw)
+            if (zfw > 0) {
+                enqueueEfbUpdate(() => this.zfw.set(zfw));
             }
         });
         this.bus.getSubscriber().on("efb_fuel_weight").whenChanged().handle((fuel) => {
-            if (fuel !== 0) {
-                this.fuelWeight.set(fuel)
+            if (fuel > 0) {
+                enqueueEfbUpdate(() => this.fuelWeight.set(fuel));
             }
         });
-        this.fetchCurrentWeightsFromSim();
+        this.fetchCurrentWeightsFromSim().finally(() => {
+            setTimeout(() => {
+                this._efbReady = true;
+            }, 1500);
+        });
     }
     /**
      * Allows the cdu page to retrieve the max defined pax count.
@@ -94753,10 +94772,14 @@ class B748Cdu extends DisplayComponent {
     onAfterRender(node) {
         super.onAfterRender(node);
         this.fmcScreen = new B748FmcScreen(this.props.bus, this, this.props.fms, this.cduScreenRef.instance);
-        // Listen for FMC HEvents, handle some
+        // Listen for FMC HEvents, handle both primary CDU index and Center Pedestal CDU (FMC_3) when mirrored onto Index 1
         this.props.bus.getSubscriber().on('hEvent').handle((event) => {
             if (event.startsWith(this.cduHEventPrefix)) {
                 const eventName = event.replace(this.cduHEventPrefix, '');
+                this.handleCduHEvent(eventName);
+            }
+            else if (this.props.index === 1 && event.startsWith('B747_8_FMC_3_BTN_')) {
+                const eventName = event.replace('B747_8_FMC_3_BTN_', '');
                 this.handleCduHEvent(eventName);
             }
         });

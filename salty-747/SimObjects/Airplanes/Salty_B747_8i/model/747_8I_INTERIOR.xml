@@ -1358,23 +1358,20 @@
 					<TT_VALUE_1>@TT_Package.GT_STATE_AUTO</TT_VALUE_1>
 					<TT_VALUE_2>@TT_Package.GT_STATE_ON</TT_VALUE_2>
 				</UseTemplate>
-				<UseTemplate Name="Asobo_Interaction_Base_Template">
-					<NODE_ID>SWITCH_CABIN_CHIME</NODE_ID>
-					<ANIM_NAME>SWITCH_CABIN_CHIME</ANIM_NAME>
-					<USE_INPUT_EVENT_ID>AIRLINER</USE_INPUT_EVENT_ID>
-					<INPUT_EVENT_ID_SOURCE>AIRLINER</INPUT_EVENT_ID_SOURCE>
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+					<NODE_ID>switch_cabin_chime</NODE_ID>
+					<ANIM_NAME>switch_cabin_chime</ANIM_NAME>
+					<LEFT_SINGLE_CODE>(L:WT_CABIN_CHIME_TOGGLE) ! (&gt;L:WT_CABIN_CHIME_TOGGLE) 1 (&gt;L:SALTY_CABIN_CHIME_PLAY)</LEFT_SINGLE_CODE>
 					<WWISE_EVENT_1>autopilot_push_button_on</WWISE_EVENT_1>
 					<WWISE_EVENT_2>autopilot_push_button_off</WWISE_EVENT_2>
-					<IE_NAME>Switch_Cabin_Chime</IE_NAME>
-					<INTERACTION_TYPE>Push</INTERACTION_TYPE>
-					<IS_MOMENTARY>True</IS_MOMENTARY>
-					<TOOLTIP_TITLE>@TT_Package.CABIN_CHIME_TITLE</TOOLTIP_TITLE>
-					<TT_DESCRIPTION_ID>@TT_Package.CABIN_CHIME_ACTION</TT_DESCRIPTION_ID>
-					<LOCALVAR_TO_WATCH>WT_CABIN_CHIME_TOGGLE</LOCALVAR_TO_WATCH>
-					<GET_STATE_EXTERNAL>(L:WT_CABIN_CHIME_TOGGLE) sp0</GET_STATE_EXTERNAL>
-					<SET_STATE_EXTERNAL>(L:WT_CABIN_CHIME_TOGGLE) ! (&gt;L:WT_CABIN_CHIME_TOGGLE)</SET_STATE_EXTERNAL>
-					<TT_VALUE_ON>(R:1:@TT_Package.GT_STATE_NA)</TT_VALUE_ON>
-					<TT_VALUE_OFF>(R:1:@TT_Package.GT_STATE_NA)</TT_VALUE_OFF>
+					<NO_SEQ1/>
+					<NO_SEQ2/>
+				</UseTemplate>
+				<UseTemplate Name="ASOBO_GT_Update">
+					<FREQUENCY>1</FREQUENCY>
+					<UPDATE_CODE>
+						(L:SALTY_CABIN_CHIME_PLAY) 1 == if{ 0 (&gt;L:SALTY_CABIN_CHIME_PLAY) }
+					</UPDATE_CODE>
 				</UseTemplate>
 			</Component>
 			<CameraTitle>Instruments07</CameraTitle>
@@ -3306,19 +3303,61 @@
 					<ALWAYS_USE_ANIM_LAG>True</ALWAYS_USE_ANIM_LAG>
 				</UseTemplate>
 
-				<Component ID="Dummies">
+				<Component ID="ALTN_GEAR_AND_FLAPS">
+					<UseTemplate Name="ASOBO_GT_Update">
+						<ONCE>True</ONCE>
+						<UPDATE_CODE>
+							1 (&gt;L:SALTY_ALTN_FLAPS_DIR)
+							-2.5 (&gt;L:SALTY_WXR_TILT_L)
+							-2.5 (&gt;L:SALTY_WXR_TILT_R)
+							1 (&gt;L:SALTY_WXR_AUTO)
+							1 (&gt;L:SALTY_WXR_MODE_L)
+							1 (&gt;L:SALTY_WXR_MODE_R)
+							2850 (&gt;L:SALTY_BRAKE_ACCUM_PSI)
+						</UPDATE_CODE>
+					</UseTemplate>
+					<UseTemplate Name="ASOBO_GT_Switch_Code">
+						<NODE_ID>cover_gears_altn_nose_body</NODE_ID>
+						<ANIM_NAME>gears_cover_altn_nose_body</ANIM_NAME>
+						<LEFT_SINGLE_CODE>(L:SALTY_COVER_ALTN_GEAR_NB) ! (&gt;L:SALTY_COVER_ALTN_GEAR_NB)</LEFT_SINGLE_CODE>
+						<ANIM_CODE>(L:SALTY_COVER_ALTN_GEAR_NB) 100 *</ANIM_CODE>
+						<WWISE_EVENT_1>cover_open</WWISE_EVENT_1>
+						<WWISE_EVENT_2>cover_close</WWISE_EVENT_2>
+					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_gears_altn_nose_body</NODE_ID>
 						<ANIM_NAME>gears_push_altn_nose_body</ANIM_NAME>
-						<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_ALTN_GEAR_NOSE_BODY) (&gt;K:GEAR_EMERGENCY_HANDLE_TOGGLE) 1 (&gt;K:GEAR_DOWN)</LEFT_SINGLE_CODE>
-						<SEQ1_EMISSIVE_CODE>(L:SALTY_ALTN_GEAR_NOSE_BODY) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
+						<LEFT_SINGLE_CODE>(L:SALTY_ALTN_GEAR_NOSE_BODY) ! (&gt;L:SALTY_ALTN_GEAR_NOSE_BODY) (L:SALTY_ALTN_GEAR_NOSE_BODY) if{ (&gt;K:GEAR_EMERGENCY_HANDLE_TOGGLE) 1 (&gt;K:GEAR_DOWN) }</LEFT_SINGLE_CODE>
+						<NO_SEQ1/>
 						<NO_SEQ2/>
+					</UseTemplate>
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+						<NODE_ID>btn_gears_altn_nose_body2</NODE_ID>
+						<ANIM_NAME>gears_btn_altn_nose_body</ANIM_NAME>
+						<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_ALTN_GEAR_NOSE_BODY) (&gt;K:GEAR_EMERGENCY_HANDLE_TOGGLE) 1 (&gt;K:GEAR_DOWN)</LEFT_SINGLE_CODE>
+						<NO_SEQ1/>
+						<NO_SEQ2/>
+					</UseTemplate>
+					<UseTemplate Name="ASOBO_GT_Switch_Code">
+						<NODE_ID>cover_gears_altn_wing</NODE_ID>
+						<ANIM_NAME>gears_cover_altn_wing</ANIM_NAME>
+						<LEFT_SINGLE_CODE>(L:SALTY_COVER_ALTN_GEAR_WG) ! (&gt;L:SALTY_COVER_ALTN_GEAR_WG)</LEFT_SINGLE_CODE>
+						<ANIM_CODE>(L:SALTY_COVER_ALTN_GEAR_WG) 100 *</ANIM_CODE>
+						<WWISE_EVENT_1>cover_open</WWISE_EVENT_1>
+						<WWISE_EVENT_2>cover_close</WWISE_EVENT_2>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_gears_altn_wing</NODE_ID>
 						<ANIM_NAME>gears_push_altn_wing</ANIM_NAME>
-						<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_ALTN_GEAR_WING) (&gt;K:GEAR_EMERGENCY_HANDLE_TOGGLE) 1 (&gt;K:GEAR_DOWN)</LEFT_SINGLE_CODE>
-						<SEQ1_EMISSIVE_CODE>(L:SALTY_ALTN_GEAR_WING) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
+						<LEFT_SINGLE_CODE>(L:SALTY_ALTN_GEAR_WING) ! (&gt;L:SALTY_ALTN_GEAR_WING) (L:SALTY_ALTN_GEAR_WING) if{ (&gt;K:GEAR_EMERGENCY_HANDLE_TOGGLE) 1 (&gt;K:GEAR_DOWN) }</LEFT_SINGLE_CODE>
+						<NO_SEQ1/>
+						<NO_SEQ2/>
+					</UseTemplate>
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+						<NODE_ID>btn_lock_ovrd_r</NODE_ID>
+						<ANIM_NAME>btn_lock_ovrd_r</ANIM_NAME>
+						<LEFT_SINGLE_CODE>(L:SALTY_GEAR_LOCK_OVRD) ! (&gt;L:SALTY_GEAR_LOCK_OVRD) (&gt;K:GEAR_EMERGENCY_HANDLE_TOGGLE)</LEFT_SINGLE_CODE>
+						<NO_SEQ1/>
 						<NO_SEQ2/>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_HANDLING_Knob_Autobrakes_Template">
@@ -3330,34 +3369,99 @@
 						<THRESHOLD_INPUT>0.0005</THRESHOLD_INPUT>
 						<THRESHOLD_MOUSE>0.05</THRESHOLD_MOUSE>
 					</UseTemplate>
-
-					<UseTemplate Name="ASOBO_GT_Knob_Dummy_Boeing">
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+						<NODE_ID>btn_gears_flaps_arm</NODE_ID>
+						<ANIM_NAME>gears_push_flaps_arm</ANIM_NAME>
+						<LEFT_SINGLE_CODE>(L:SALTY_ALTN_FLAPS_ARM) ! (&gt;L:SALTY_ALTN_FLAPS_ARM)</LEFT_SINGLE_CODE>
+						<NO_SEQ1/>
+						<NO_SEQ2/>
+					</UseTemplate>
+					<UseTemplate Name="ASOBO_GT_Knob_Finite_Code">
 						<NODE_ID>knob_gears_altn_flaps</NODE_ID>
 						<ANIM_NAME>gears_knob_altn_flaps</ANIM_NAME>
-						<ANIM_CODE>50</ANIM_CODE>
-						<POTENTIOMETER>65</POTENTIOMETER>
+						<NUM_STATES>3</NUM_STATES>
+						<STATE_MAX_TIMER>0</STATE_MAX_TIMER>
+						<CLOCKWISE_CODE>
+							(L:SALTY_ALTN_FLAPS_DIR) ++ 2 min (&gt;L:SALTY_ALTN_FLAPS_DIR)
+							(L:SALTY_ALTN_FLAPS_ARM) (L:SALTY_ALTN_FLAPS_DIR) 2 == and if{ (&gt;K:FLAPS_INCR) }
+						</CLOCKWISE_CODE>
+						<ANTICLOCKWISE_CODE>
+							(L:SALTY_ALTN_FLAPS_DIR) -- 0 max (&gt;L:SALTY_ALTN_FLAPS_DIR)
+							(L:SALTY_ALTN_FLAPS_ARM) (L:SALTY_ALTN_FLAPS_DIR) 0 == and if{ (&gt;K:FLAPS_DECR) }
+						</ANTICLOCKWISE_CODE>
+						<ANIM_CODE>(L:SALTY_ALTN_FLAPS_DIR) 50 *</ANIM_CODE>
+						<WWISE_EVENT>knob</WWISE_EVENT>
 					</UseTemplate>
-
-					<!-- Alternate Flaps System - Not simulated -->
-					<!-- gears_knob_altn_flaps -->
-					<!-- gears_push_flaps_arm -->
-
-					<!-- gears_push_flaps_arm -->
 				</Component>
 			</Component>
 			<Component ID="Ground_Proximity_Warning_System">
-				<!--
-				gnd_prox_push_flap_ovrd
-				gnd_prox_push_gear_ovrd
-				gnd_prox_push_gs_inhibit
-				gnd_prox_push_rwy_ovrd
-				gnd_prox_push_terr_ovrd
-				gnd_cover_prox_flap_ovrd
-				gnd_cover_prox_gear_ovrd
-				gnd_cover_prox_gs_inhibit
-				gnd_cover_prox_rwy_ovrd
-				gnd_cover_prox_terr_ovrd
-			-->
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+					<NODE_ID>btn_gnd_prox_gs_inhibit</NODE_ID>
+					<ANIM_NAME>gnd_prox_push_gs_inhibit</ANIM_NAME>
+					<LEFT_SINGLE_CODE>(L:SALTY_GPWS_GS_INHIBIT) ! (&gt;L:SALTY_GPWS_GS_INHIBIT)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_GPWS_GS_INHIBIT) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
+					<NO_SEQ2/>
+				</UseTemplate>
+				<UseTemplate Name="ASOBO_GT_Switch_Code">
+					<NODE_ID>cover_gnd_prox_flap_ovrd</NODE_ID>
+					<ANIM_NAME>gnd_cover_prox_flap_ovrd</ANIM_NAME>
+					<LEFT_SINGLE_CODE>(L:SALTY_COVER_GPWS_FLAP) ! (&gt;L:SALTY_COVER_GPWS_FLAP)</LEFT_SINGLE_CODE>
+					<ANIM_CODE>(L:SALTY_COVER_GPWS_FLAP) 100 *</ANIM_CODE>
+					<WWISE_EVENT_1>cover_open</WWISE_EVENT_1>
+					<WWISE_EVENT_2>cover_close</WWISE_EVENT_2>
+				</UseTemplate>
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+					<NODE_ID>btn_gnd_prox_flap_ovrd</NODE_ID>
+					<ANIM_NAME>gnd_prox_push_flap_ovrd</ANIM_NAME>
+					<LEFT_SINGLE_CODE>(L:SALTY_GPWS_FLAP_OVRD) ! (&gt;L:SALTY_GPWS_FLAP_OVRD) (&gt;K:GPWS_SWITCH_TOGGLE)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_GPWS_FLAP_OVRD) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
+					<NO_SEQ2/>
+				</UseTemplate>
+				<UseTemplate Name="ASOBO_GT_Switch_Code">
+					<NODE_ID>cover_gnd_prox_gear_ovrd</NODE_ID>
+					<ANIM_NAME>gnd_cover_prox_gear_ovrd</ANIM_NAME>
+					<LEFT_SINGLE_CODE>(L:SALTY_COVER_GPWS_GEAR) ! (&gt;L:SALTY_COVER_GPWS_GEAR)</LEFT_SINGLE_CODE>
+					<ANIM_CODE>(L:SALTY_COVER_GPWS_GEAR) 100 *</ANIM_CODE>
+					<WWISE_EVENT_1>cover_open</WWISE_EVENT_1>
+					<WWISE_EVENT_2>cover_close</WWISE_EVENT_2>
+				</UseTemplate>
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+					<NODE_ID>btn_gnd_prox_gear_ovrd</NODE_ID>
+					<ANIM_NAME>gnd_prox_push_gear_ovrd</ANIM_NAME>
+					<LEFT_SINGLE_CODE>(L:SALTY_GPWS_GEAR_OVRD) ! (&gt;L:SALTY_GPWS_GEAR_OVRD)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_GPWS_GEAR_OVRD) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
+					<NO_SEQ2/>
+				</UseTemplate>
+				<UseTemplate Name="ASOBO_GT_Switch_Code">
+					<NODE_ID>cover_gnd_prox_terr_ovrd</NODE_ID>
+					<ANIM_NAME>gnd_cover_prox_terr_ovrd</ANIM_NAME>
+					<LEFT_SINGLE_CODE>(L:SALTY_COVER_GPWS_TERR) ! (&gt;L:SALTY_COVER_GPWS_TERR)</LEFT_SINGLE_CODE>
+					<ANIM_CODE>(L:SALTY_COVER_GPWS_TERR) 100 *</ANIM_CODE>
+					<WWISE_EVENT_1>cover_open</WWISE_EVENT_1>
+					<WWISE_EVENT_2>cover_close</WWISE_EVENT_2>
+				</UseTemplate>
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+					<NODE_ID>btn_gnd_prox_terr_ovrd</NODE_ID>
+					<ANIM_NAME>gnd_prox_push_terr_ovrd</ANIM_NAME>
+					<LEFT_SINGLE_CODE>(L:SALTY_GPWS_TERR_OVRD) ! (&gt;L:SALTY_GPWS_TERR_OVRD)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_GPWS_TERR_OVRD) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
+					<NO_SEQ2/>
+				</UseTemplate>
+				<UseTemplate Name="ASOBO_GT_Switch_Code">
+					<NODE_ID>cover_gnd_prox_rwy_ovrd</NODE_ID>
+					<ANIM_NAME>gnd_cover_prox_rwy_ovrd</ANIM_NAME>
+					<LEFT_SINGLE_CODE>(L:SALTY_COVER_GPWS_RWY) ! (&gt;L:SALTY_COVER_GPWS_RWY)</LEFT_SINGLE_CODE>
+					<ANIM_CODE>(L:SALTY_COVER_GPWS_RWY) 100 *</ANIM_CODE>
+					<WWISE_EVENT_1>cover_open</WWISE_EVENT_1>
+					<WWISE_EVENT_2>cover_close</WWISE_EVENT_2>
+				</UseTemplate>
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+					<NODE_ID>btn_gnd_prox_rwy_ovrd</NODE_ID>
+					<ANIM_NAME>gnd_prox_push_rwy_ovrd</ANIM_NAME>
+					<LEFT_SINGLE_CODE>(L:SALTY_GPWS_RWY_OVRD) ! (&gt;L:SALTY_GPWS_RWY_OVRD)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_GPWS_RWY_OVRD) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
+					<NO_SEQ2/>
+				</UseTemplate>
 			</Component>
 
 			<Component ID="Standby_Indicator">
@@ -3367,7 +3471,19 @@
 			</Component>
 
 			<Component ID="Brakes_Indicator">
-				<UseTemplate Name="ASOBO_INSTRUMENT_Needle_BrakePressure_Template">
+				<Component ID="Brake_Gauge_Needle" Node="Brake_Gauge_Needle">
+					<UseTemplate Name="ASOBO_GT_Anim_Code">
+						<ANIM_NAME>INSTRUMENT_Needle_BrakePressure</ANIM_NAME>
+						<ANIM_LAG>80</ANIM_LAG>
+						<ANIM_CODE>(A:HYDRAULIC PRESSURE:4, psi) (A:HYDRAULIC PRESSURE:8, psi) max (L:SALTY_BRAKE_ACCUM_PSI) (A:ELECTRICAL MASTER BATTERY:1, Bool) * max 40 / 0 max 100 min</ANIM_CODE>
+					</UseTemplate>
+				</Component>
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+					<NODE_ID>btn_brake_accumulator</NODE_ID>
+					<ANIM_NAME>brake_btn_accumulator</ANIM_NAME>
+					<LEFT_SINGLE_CODE>3000 (&gt;L:SALTY_BRAKE_ACCUM_PSI)</LEFT_SINGLE_CODE>
+					<NO_SEQ1/>
+					<NO_SEQ2/>
 				</UseTemplate>
 			</Component>
 		</Component>
@@ -3584,17 +3700,15 @@
 						<POTENTIOMETER>64</POTENTIOMETER>
 						<DONT_OVERRIDE_BASE_EMISSIVE>False</DONT_OVERRIDE_BASE_EMISSIVE>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Knob_Dummy_Boeing">
+					<UseTemplate Name="ASOBO_LIGHTING_Knob_Potentiometer_Template">
+						<POTENTIOMETER>27</POTENTIOMETER>
 						<NODE_ID>knob_crt_pilot</NODE_ID>
 						<ANIM_NAME>knob_crt_pilot</ANIM_NAME>
-						<ANIM_CODE>66.6</ANIM_CODE>
-						<POTENTIOMETER>64</POTENTIOMETER>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Knob_Dummy_Boeing">
+					<UseTemplate Name="ASOBO_LIGHTING_Knob_Potentiometer_Template">
+						<POTENTIOMETER>30</POTENTIOMETER>
 						<NODE_ID>knob_crt_copilot</NODE_ID>
 						<ANIM_NAME>knob_crt_copilot</ANIM_NAME>
-						<ANIM_CODE>33.3</ANIM_CODE>
-						<POTENTIOMETER>65</POTENTIOMETER>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
 						<NODE_ID>knob_side_inbd_crt_l2</NODE_ID>
@@ -3655,12 +3769,6 @@
 					<NODE_ID>Compass_cylinder</NODE_ID>
 				</UseTemplate>
 				<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
-					<NODE_ID>knob_side_panel_01</NODE_ID>
-				</UseTemplate>
-				<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
-					<NODE_ID>knob_side_panel_02</NODE_ID>
-				</UseTemplate>
-				<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
 					<NODE_ID>knob_autopilot_hdg_bank_limit</NODE_ID>
 				</UseTemplate>
 			</Component>
@@ -3672,58 +3780,145 @@
 					<NODE_ID>Light_startseq_3</NODE_ID>
 				</UseTemplate>
 				<Component ID="WX_Radar">
-					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
-						<NODE_ID>btn_wx_radar_auto_decal</NODE_ID>
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+						<NODE_ID>btn_wx_radar_wx_top</NODE_ID>
+						<ANIM_NAME>wx_radar_push_wx_top</ANIM_NAME>
+						<SEQ1_NODE_ID>btn_wx_radar_wx_top_decal</SEQ1_NODE_ID>
+						<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_WXR_MODE_L) (&gt;H:AS01B_MFD_1_WXR)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
-						<NODE_ID>btn_wx_radar_gain_l_decal</NODE_ID>
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+						<NODE_ID>btn_wx_radar_wxt_top</NODE_ID>
+						<ANIM_NAME>wx_radar_push_wxt_top</ANIM_NAME>
+						<SEQ1_NODE_ID>btn_wx_radar_wxt_top_decal</SEQ1_NODE_ID>
+						<LEFT_SINGLE_CODE>2 (&gt;L:SALTY_WXR_MODE_L) (&gt;H:AS01B_MFD_1_WXR)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
-						<NODE_ID>btn_wx_radar_gain_r_decal</NODE_ID>
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+						<NODE_ID>btn_wx_radar_tfr_top</NODE_ID>
+						<ANIM_NAME>wx_radar_push_tfr_top</ANIM_NAME>
+						<SEQ1_NODE_ID>btn_wx_radar_tfr_top_decal</SEQ1_NODE_ID>
+						<LEFT_SINGLE_CODE>5 (&gt;L:SALTY_WXR_MODE_L) (&gt;H:AS01B_MFD_1_WXR)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
-						<NODE_ID>btn_wx_radar_gcs_top_decal</NODE_ID>
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+						<NODE_ID>btn_wx_radar_map_top</NODE_ID>
+						<ANIM_NAME>wx_radar_push_map_top</ANIM_NAME>
+						<SEQ1_NODE_ID>btn_wx_radar_map_top_decal</SEQ1_NODE_ID>
+						<LEFT_SINGLE_CODE>3 (&gt;L:SALTY_WXR_MODE_L)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
-						<NODE_ID>btn_wx_radar_gcs_bot_decal</NODE_ID>
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+						<NODE_ID>btn_wx_radar_gcs_top</NODE_ID>
+						<ANIM_NAME>wx_radar_push_gcs_top</ANIM_NAME>
+						<SEQ1_NODE_ID>btn_wx_radar_gcs_top_decal</SEQ1_NODE_ID>
+						<LEFT_SINGLE_CODE>(L:SALTY_WXR_GCS) ! (&gt;L:SALTY_WXR_GCS)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
-						<NODE_ID>btn_wx_radar_lr_decal</NODE_ID>
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+						<NODE_ID>btn_wx_radar_wx_bot</NODE_ID>
+						<ANIM_NAME>wx_radar_push_wx_bot</ANIM_NAME>
+						<SEQ1_NODE_ID>btn_wx_radar_wx_bot_decal</SEQ1_NODE_ID>
+						<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_WXR_MODE_R) (&gt;H:AS01B_MFD_2_WXR)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
-						<NODE_ID>btn_wx_radar_map_bot_decal</NODE_ID>
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+						<NODE_ID>btn_wx_radar_wxt_bot</NODE_ID>
+						<ANIM_NAME>wx_radar_push_wxt_bot</ANIM_NAME>
+						<SEQ1_NODE_ID>btn_wx_radar_wxt_bot_decal</SEQ1_NODE_ID>
+						<LEFT_SINGLE_CODE>2 (&gt;L:SALTY_WXR_MODE_R) (&gt;H:AS01B_MFD_2_WXR)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
-						<NODE_ID>btn_wx_radar_map_top_decal</NODE_ID>
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+						<NODE_ID>btn_wx_radar_tfr_bot</NODE_ID>
+						<ANIM_NAME>wx_radar_push_tfr_bot</ANIM_NAME>
+						<SEQ1_NODE_ID>btn_wx_radar_tfr_bot_decal</SEQ1_NODE_ID>
+						<LEFT_SINGLE_CODE>5 (&gt;L:SALTY_WXR_MODE_R) (&gt;H:AS01B_MFD_2_WXR)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
-						<NODE_ID>btn_wx_radar_test_decal</NODE_ID>
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+						<NODE_ID>btn_wx_radar_map_bot</NODE_ID>
+						<ANIM_NAME>wx_radar_push_map_bot</ANIM_NAME>
+						<SEQ1_NODE_ID>btn_wx_radar_map_bot_decal</SEQ1_NODE_ID>
+						<LEFT_SINGLE_CODE>3 (&gt;L:SALTY_WXR_MODE_R)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
-						<NODE_ID>btn_wx_radar_tfr_bot_decal</NODE_ID>
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+						<NODE_ID>btn_wx_radar_gcs_bot</NODE_ID>
+						<ANIM_NAME>wx_radar_push_gcs_bot</ANIM_NAME>
+						<SEQ1_NODE_ID>btn_wx_radar_gcs_bot_decal</SEQ1_NODE_ID>
+						<LEFT_SINGLE_CODE>(L:SALTY_WXR_GCS) ! (&gt;L:SALTY_WXR_GCS)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
-						<NODE_ID>btn_wx_radar_tfr_top_decal</NODE_ID>
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+						<NODE_ID>btn_wx_radar_auto</NODE_ID>
+						<ANIM_NAME>wx_radar_push_auto</ANIM_NAME>
+						<SEQ1_NODE_ID>btn_wx_radar_auto_decal</SEQ1_NODE_ID>
+						<LEFT_SINGLE_CODE>(L:SALTY_WXR_AUTO) ! (&gt;L:SALTY_WXR_AUTO) (L:SALTY_WXR_AUTO) if{ -2.5 (&gt;L:SALTY_WXR_TILT_L) -2.5 (&gt;L:SALTY_WXR_TILT_R) }</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
-						<NODE_ID>btn_wx_radar_wx_bot_decal</NODE_ID>
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+						<NODE_ID>btn_wx_radar_lr</NODE_ID>
+						<ANIM_NAME>wx_radar_push_lr</ANIM_NAME>
+						<SEQ1_NODE_ID>btn_wx_radar_lr_decal</SEQ1_NODE_ID>
+						<LEFT_SINGLE_CODE>(L:SALTY_WXR_LR) ! (&gt;L:SALTY_WXR_LR)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
-						<NODE_ID>btn_wx_radar_wx_top_decal</NODE_ID>
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+						<NODE_ID>btn_wx_radar_test</NODE_ID>
+						<ANIM_NAME>wx_radar_push_test</ANIM_NAME>
+						<SEQ1_NODE_ID>btn_wx_radar_test_decal</SEQ1_NODE_ID>
+						<LEFT_SINGLE_CODE>4 (&gt;L:SALTY_WXR_MODE_L) 4 (&gt;L:SALTY_WXR_MODE_R) (&gt;H:AS01B_MFD_1_WXR)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
-						<NODE_ID>btn_wx_radar_wxt_top_decal</NODE_ID>
-					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
-						<NODE_ID>btn_wx_radar_wxt_bot_decal</NODE_ID>
-					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
+					<UseTemplate Name="ASOBO_GT_Knob_Finite_Code">
 						<NODE_ID>knob_wx_radar_gain_l</NODE_ID>
-						<DONT_OVERRIDE_BASE_EMISSIVE>True</DONT_OVERRIDE_BASE_EMISSIVE>
+						<ANIM_NAME>wx_radar_knob_gain_l</ANIM_NAME>
+						<NUM_STATES>31</NUM_STATES>
+						<STATE_MAX_TIMER>0</STATE_MAX_TIMER>
+						<CLOCKWISE_CODE>(L:SALTY_WXR_TILT_L) 0.5 + 15 min (&gt;L:SALTY_WXR_TILT_L) 0 (&gt;L:SALTY_WXR_AUTO)</CLOCKWISE_CODE>
+						<ANTICLOCKWISE_CODE>(L:SALTY_WXR_TILT_L) 0.5 - -15 max (&gt;L:SALTY_WXR_TILT_L) 0 (&gt;L:SALTY_WXR_AUTO)</ANTICLOCKWISE_CODE>
+						<ANIM_CODE>(L:SALTY_WXR_TILT_L) 15 + 30 / 100 * 0 max 100 min</ANIM_CODE>
+						<WWISE_EVENT>knob</WWISE_EVENT>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+						<NODE_ID>btn_wx_radar_gain_l</NODE_ID>
+						<ANIM_NAME>wx_radar_push_gain_l</ANIM_NAME>
+						<SEQ1_NODE_ID>btn_wx_radar_gain_l_decal</SEQ1_NODE_ID>
+						<LEFT_SINGLE_CODE>(L:SALTY_WXR_GAIN_L) 2 + s0 l0 8 &gt; if{ -8 (&gt;L:SALTY_WXR_GAIN_L) } els{ l0 (&gt;L:SALTY_WXR_GAIN_L) }</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
+					</UseTemplate>
+					<UseTemplate Name="ASOBO_GT_Knob_Finite_Code">
 						<NODE_ID>knob_wx_radar_gain_r</NODE_ID>
-						<DONT_OVERRIDE_BASE_EMISSIVE>True</DONT_OVERRIDE_BASE_EMISSIVE>
+						<ANIM_NAME>wx_radar_knob_gain_r</ANIM_NAME>
+						<NUM_STATES>31</NUM_STATES>
+						<STATE_MAX_TIMER>0</STATE_MAX_TIMER>
+						<CLOCKWISE_CODE>(L:SALTY_WXR_TILT_R) 0.5 + 15 min (&gt;L:SALTY_WXR_TILT_R) 0 (&gt;L:SALTY_WXR_AUTO)</CLOCKWISE_CODE>
+						<ANTICLOCKWISE_CODE>(L:SALTY_WXR_TILT_R) 0.5 - -15 max (&gt;L:SALTY_WXR_TILT_R) 0 (&gt;L:SALTY_WXR_AUTO)</ANTICLOCKWISE_CODE>
+						<ANIM_CODE>(L:SALTY_WXR_TILT_R) 15 + 30 / 100 * 0 max 100 min</ANIM_CODE>
+						<WWISE_EVENT>knob</WWISE_EVENT>
+					</UseTemplate>
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+						<NODE_ID>btn_wx_radar_gain_r</NODE_ID>
+						<ANIM_NAME>wx_radar_push_gain_r</ANIM_NAME>
+						<SEQ1_NODE_ID>btn_wx_radar_gain_r_decal</SEQ1_NODE_ID>
+						<LEFT_SINGLE_CODE>(L:SALTY_WXR_GAIN_R) 2 + s0 l0 8 &gt; if{ -8 (&gt;L:SALTY_WXR_GAIN_R) } els{ l0 (&gt;L:SALTY_WXR_GAIN_R) }</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
 					</UseTemplate>
 				</Component>
 				<Component ID="FUEL">
@@ -4137,25 +4332,39 @@
 			</Component>
 		</Component>
 		<Component ID="LIGHTING_Controls">
+			<!-- Sync MSFS light switches whenever cockpit dimmer knobs are rotated above 0% -->
+			<UseTemplate Name="ASOBO_GT_Update">
+				<FREQUENCY>2</FREQUENCY>
+				<UPDATE_CODE>
+					(A:LIGHT POTENTIOMETER:60, Percent) 1 &gt; s0 (A:LIGHT GLARESHIELD:1, Bool) != if{ 1 l0 (&gt;K:2:GLARESHIELD_LIGHTS_SET) }
+					(A:LIGHT POTENTIOMETER:62, Percent) 1 &gt; s0 (A:LIGHT GLARESHIELD:2, Bool) != if{ 2 l0 (&gt;K:2:GLARESHIELD_LIGHTS_SET) }
+					(A:LIGHT POTENTIOMETER:63, Percent) 1 &gt; s0 (A:LIGHT GLARESHIELD:3, Bool) != if{ 3 l0 (&gt;K:2:GLARESHIELD_LIGHTS_SET) }
+					(A:LIGHT POTENTIOMETER:71, Percent) 1 &gt; s0 (A:LIGHT PANEL:1, Bool) != if{ 1 l0 (&gt;K:2:PANEL_LIGHTS_SET) }
+					(A:LIGHT POTENTIOMETER:61, Percent) 1 &gt; s0 (A:LIGHT PANEL:2, Bool) != if{ 2 l0 (&gt;K:2:PANEL_LIGHTS_SET) }
+					(A:LIGHT POTENTIOMETER:70, Percent) 1 &gt; s0 (A:LIGHT PANEL:3, Bool) != if{ 3 l0 (&gt;K:2:PANEL_LIGHTS_SET) }
+					(A:LIGHT POTENTIOMETER:64, Percent) 1 &gt; s0 (A:LIGHT PANEL:4, Bool) != if{ 4 l0 (&gt;K:2:PANEL_LIGHTS_SET) }
+					(A:LIGHT POTENTIOMETER:65, Percent) 1 &gt; s0 (A:LIGHT PANEL:5, Bool) != if{ 5 l0 (&gt;K:2:PANEL_LIGHTS_SET) }
+					(A:LIGHT POTENTIOMETER:66, Percent) 1 &gt; s0 (A:LIGHT CABIN:1, Bool) != if{ 1 l0 (&gt;K:2:CABIN_LIGHTS_SET) }
+					(A:LIGHT POTENTIOMETER:67, Percent) 1 &gt; s0 (A:LIGHT CABIN:2, Bool) != if{ 2 l0 (&gt;K:2:CABIN_LIGHTS_SET) }
+					(A:LIGHT POTENTIOMETER:68, Percent) 1 &gt; s0 (A:LIGHT CABIN:3, Bool) != if{ 3 l0 (&gt;K:2:CABIN_LIGHTS_SET) }
+					(A:LIGHT POTENTIOMETER:69, Percent) 1 &gt; s0 (A:LIGHT PEDESTRAL:1, Bool) != if{ 1 l0 (&gt;K:2:PEDESTRAL_LIGHTS_SET) }
+				</UPDATE_CODE>
+			</UseTemplate>
 			<Component ID="Glareshield">
 				<!-- Glareshield Floodlight -->
-				<UseTemplate Name="ASOBO_LIGHTING_Knob_Glareshield_Template">
+				<UseTemplate Name="ASOBO_LIGHTING_Knob_Potentiometer_Template">
 					<NODE_ID>knob_ovhd_lights_glareshield_panelflood2</NODE_ID>
 					<ANIM_NAME>ovhd_knob_lights_glareshield_panelflood2</ANIM_NAME>
 					<POTENTIOMETER>60</POTENTIOMETER>
-					<SIMVAR_INDEX>1</SIMVAR_INDEX>
-					<SIMVAR_TO_WATCH_0>LIGHT GLARESHIELD:1</SIMVAR_TO_WATCH_0>
 					<TT_DESCRIPTION_ID>@TT_Package.LIGHTING_KNOB_GLARESHIELD_ACTION</TT_DESCRIPTION_ID>
 					<TOOLTIP_TITLE>@TT_Package.LIGHTING_KNOB_GLARESHIELD_TITLE</TOOLTIP_TITLE>
 					<TT_ICON>ROTATE</TT_ICON>
 				</UseTemplate>
 				<!-- Glareshield Backlight -->
-				<UseTemplate Name="ASOBO_LIGHTING_Knob_Panel_Template">
+				<UseTemplate Name="ASOBO_LIGHTING_Knob_Potentiometer_Template">
 					<NODE_ID>knob_ovhd_lights_glareshield_panelflood003</NODE_ID>
 					<ANIM_NAME>ovhd_knob_lights_glareshield_panelflood</ANIM_NAME>
 					<POTENTIOMETER>61</POTENTIOMETER>
-					<SIMVAR_INDEX>2</SIMVAR_INDEX>
-					<SIMVAR_TO_WATCH_0>LIGHT PANEL:2</SIMVAR_TO_WATCH_0>
 					<TT_DESCRIPTION_ID>@TT_Package.LIGHTING_KNOB_GLARESHIELDBRIGHTNESS_ACTION_SET</TT_DESCRIPTION_ID>
 					<TOOLTIP_TITLE>@TT_Package.LIGHTING_KNOB_GLARESHIELDBRIGHTNESS_TITLE</TOOLTIP_TITLE>
 					<TT_ICON>ROTATE</TT_ICON>
@@ -4163,108 +4372,116 @@
 			</Component>
 			<Component ID="Flood">
 				<!-- Left Map Floodlight -->
-				<UseTemplate Name="ASOBO_LIGHTING_Knob_Glareshield_Template">
+				<UseTemplate Name="ASOBO_LIGHTING_Knob_Potentiometer_Template">
 					<NODE_ID>knob_side_panel_l2</NODE_ID>
 					<ANIM_NAME>Side_knob_panel_l2</ANIM_NAME>
 					<POTENTIOMETER>62</POTENTIOMETER>
-					<SIMVAR_INDEX>2</SIMVAR_INDEX>
-					<SIMVAR_TO_WATCH_0>LIGHT GLARESHIELD:2</SIMVAR_TO_WATCH_0>
 					<TT_DESCRIPTION_ID>@TT_Package.LIGHTING_SWITCH_LIGHT_FLOODLIGHT_BRIGHTNESS_PILOT_ACTION</TT_DESCRIPTION_ID>
 					<TOOLTIP_TITLE>@TT_Package.LIGHTING_SWITCH_LIGHT_FLOODLIGHT_BRIGHTNESS_PILOT_TITLE</TOOLTIP_TITLE>
 				</UseTemplate>
 				<!-- Right Map Floodlight -->
-				<UseTemplate Name="ASOBO_LIGHTING_Knob_Glareshield_Template">
+				<UseTemplate Name="ASOBO_LIGHTING_Knob_Potentiometer_Template">
 					<NODE_ID>knob_side_panel_r2</NODE_ID>
 					<ANIM_NAME>Side_knob_panel_r2</ANIM_NAME>
 					<POTENTIOMETER>63</POTENTIOMETER>
-					<SIMVAR_INDEX>3</SIMVAR_INDEX>
-					<SIMVAR_TO_WATCH_0>LIGHT GLARESHIELD:3</SIMVAR_TO_WATCH_0>
 					<TT_DESCRIPTION_ID>@TT_Package.LIGHTING_SWITCH_LIGHT_FLOODLIGHT_BRIGHTNESS_COPILOT_ACTION</TT_DESCRIPTION_ID>
 					<TOOLTIP_TITLE>@TT_Package.LIGHTING_SWITCH_LIGHT_FLOODLIGHT_BRIGHTNESS_COPILOT_TITLE</TOOLTIP_TITLE>
 				</UseTemplate>
 				<!-- Side Panel Lighting Left -->
-				<UseTemplate Name="ASOBO_LIGHTING_Knob_Panel_Template">
+				<UseTemplate Name="ASOBO_LIGHTING_Knob_Potentiometer_Template">
 					<NODE_ID>knob_side_panel_l</NODE_ID>
 					<ANIM_NAME>Side_knob_panel_l</ANIM_NAME>
 					<POTENTIOMETER>64</POTENTIOMETER>
-					<SIMVAR_INDEX>4</SIMVAR_INDEX>
-					<SIMVAR_TO_WATCH_0>LIGHT PANEL:4</SIMVAR_TO_WATCH_0>
 					<TT_DESCRIPTION_ID>@TT_Package.LIGHTING_SWITCH_LIGHT_INSTRU_BRIGHTNESS_PILOT_ACTION</TT_DESCRIPTION_ID>
 					<TOOLTIP_TITLE>@TT_Package.LIGHTING_SWITCH_LIGHT_INSTRU_BRIGHTNESS_PILOT_TITLE</TOOLTIP_TITLE>
 				</UseTemplate>
 				<!-- Side Panel Lighting Right -->
-				<UseTemplate Name="ASOBO_LIGHTING_Knob_Panel_Template">
+				<UseTemplate Name="ASOBO_LIGHTING_Knob_Potentiometer_Template">
 					<NODE_ID>knob_side_panel_r</NODE_ID>
 					<ANIM_NAME>Side_knob_panel_r</ANIM_NAME>
 					<POTENTIOMETER>65</POTENTIOMETER>
-					<SIMVAR_INDEX>5</SIMVAR_INDEX>
-					<SIMVAR_TO_WATCH_0>LIGHT PANEL:5</SIMVAR_TO_WATCH_0>
 					<TT_DESCRIPTION_ID>@TT_Package.LIGHTING_SWITCH_LIGHT_INSTRU_BRIGHTNESS_COPILOT_ACTION</TT_DESCRIPTION_ID>
 					<TOOLTIP_TITLE>@TT_Package.LIGHTING_SWITCH_LIGHT_INSTRU_BRIGHTNESS_COPILOT_TITLE</TOOLTIP_TITLE>
 				</UseTemplate>
 				<!-- Map Light Left -->
-				<UseTemplate Name="ASOBO_LIGHTING_Knob_Cabin_Template">
+				<UseTemplate Name="ASOBO_LIGHTING_Knob_Potentiometer_Template">
 					<NODE_ID>knob_side_map_l</NODE_ID>
 					<ANIM_NAME>Side_knob_map_l</ANIM_NAME>
 					<POTENTIOMETER>66</POTENTIOMETER>
-					<SIMVAR_INDEX>1</SIMVAR_INDEX>
-					<SIMVAR_TO_WATCH_0>LIGHT CABIN:1</SIMVAR_TO_WATCH_0>
 					<TT_DESCRIPTION_ID>@TT_Package.LIGHTING_KNOB_MAP_ACTION</TT_DESCRIPTION_ID>
 					<TOOLTIP_TITLE>@TT_Package.LIGHTING_KNOB_MAP_TITLE</TOOLTIP_TITLE>
 				</UseTemplate>
 				<!-- Map Light Right -->
-				<UseTemplate Name="ASOBO_LIGHTING_Knob_Cabin_Template">
+				<UseTemplate Name="ASOBO_LIGHTING_Knob_Potentiometer_Template">
 					<NODE_ID>knob_side_map_r</NODE_ID>
 					<ANIM_NAME>Side_knob_map_r</ANIM_NAME>
 					<POTENTIOMETER>67</POTENTIOMETER>
-					<SIMVAR_INDEX>2</SIMVAR_INDEX>
-					<SIMVAR_TO_WATCH_0>LIGHT CABIN:2</SIMVAR_TO_WATCH_0>
 					<TT_DESCRIPTION_ID>@TT_Package.LIGHTING_KNOB_MAP_ACTION</TT_DESCRIPTION_ID>
 					<TOOLTIP_TITLE>@TT_Package.LIGHTING_KNOB_MAP_TITLE</TOOLTIP_TITLE>
 				</UseTemplate>
 				<!-- Dome Floodlight -->
-				<UseTemplate Name="ASOBO_LIGHTING_Knob_Cabin_Template">
+				<UseTemplate Name="ASOBO_LIGHTING_Knob_Potentiometer_Template">
 					<NODE_ID>knob_ovhd_lights_dome</NODE_ID>
 					<ANIM_NAME>ovhd_knob_lights_dome</ANIM_NAME>
 					<POTENTIOMETER>68</POTENTIOMETER>
-					<SIMVAR_INDEX>3</SIMVAR_INDEX>
-					<SIMVAR_TO_WATCH_0>LIGHT CABIN:3</SIMVAR_TO_WATCH_0>
 					<TT_DESCRIPTION_ID>@TT_Package.AIRLINER_OVHD_KNOB_LIGHT_DOME_ACTION</TT_DESCRIPTION_ID>
 					<TOOLTIP_TITLE>@TT_Package.AIRLINER_OVHD_KNOB_LIGHT_DOME_TITLE</TOOLTIP_TITLE>
+				</UseTemplate>
+				<!-- Overhead Storm Switch -->
+				<UseTemplate Name="ASOBO_GT_Switch_Code">
+					<NODE_ID>switch_ovhd_lights_storm</NODE_ID>
+					<ANIM_NAME>ovhd_switch_lights_storm</ANIM_NAME>
+					<LEFT_SINGLE_CODE>
+						(L:SALTY_STORM_LT) ! (&gt;L:SALTY_STORM_LT)
+						(L:SALTY_STORM_LT) if{
+							100 68 (&gt;K:2:LIGHT_POTENTIOMETER_SET)
+							100 60 (&gt;K:2:LIGHT_POTENTIOMETER_SET)
+							100 69 (&gt;K:2:LIGHT_POTENTIOMETER_SET)
+						} els{
+							20 68 (&gt;K:2:LIGHT_POTENTIOMETER_SET)
+							25 60 (&gt;K:2:LIGHT_POTENTIOMETER_SET)
+							25 69 (&gt;K:2:LIGHT_POTENTIOMETER_SET)
+						}
+					</LEFT_SINGLE_CODE>
+					<ANIM_CODE>(L:SALTY_STORM_LT) if{ 0 } els{ 100 }</ANIM_CODE>
+					<WWISE_EVENT_1>light_switch</WWISE_EVENT_1>
+					<WWISE_EVENT_2>light_switch</WWISE_EVENT_2>
+				</UseTemplate>
+				<UseTemplate Name="ASOBO_LIGHTING_Knob_Potentiometer_Template">
+					<NODE_ID>knob_side_panel_01</NODE_ID>
+					<ANIM_NAME>knob_side_panel_01</ANIM_NAME>
+					<POTENTIOMETER>64</POTENTIOMETER>
+				</UseTemplate>
+				<UseTemplate Name="ASOBO_LIGHTING_Knob_Potentiometer_Template">
+					<NODE_ID>knob_side_panel_02</NODE_ID>
+					<ANIM_NAME>knob_side_panel_02</ANIM_NAME>
+					<POTENTIOMETER>64</POTENTIOMETER>
 				</UseTemplate>
 			</Component>
 			<Component ID="Pedestal">
 				<!-- Pedestal Floodlight -->
-				<UseTemplate Name="ASOBO_LIGHTING_Knob_Pedestal_Template">
-					<!-- TODO TT -->
+				<UseTemplate Name="ASOBO_LIGHTING_Knob_Potentiometer_Template">
 					<NODE_ID>ovhd_knob_lights_flood2</NODE_ID>
 					<ANIM_NAME>ovhd_knob_lights_flood2</ANIM_NAME>
 					<POTENTIOMETER>69</POTENTIOMETER>
-					<SIMVAR_INDEX>1</SIMVAR_INDEX>
-					<SIMVAR_TO_WATCH_0>LIGHT PEDESTRAL:1</SIMVAR_TO_WATCH_0>
 					<TT_DESCRIPTION_ID>@TT_Package.AIRLINER_OVHD_KNOB_LIGHT_GLARESHIELD_PANELFLOOD2_ACTION</TT_DESCRIPTION_ID>
 					<TOOLTIP_TITLE>@TT_Package.AIRLINER_OVHD_KNOB_LIGHT_GLARESHIELD_PANELFLOOD2_TITLE</TOOLTIP_TITLE>
 				</UseTemplate>
 				<!-- Pedestal Decals -->
-				<UseTemplate Name="ASOBO_LIGHTING_Knob_Panel_Template">
-					<!-- TODO TT -->
+				<UseTemplate Name="ASOBO_LIGHTING_Knob_Potentiometer_Template">
 					<NODE_ID>ovhd_knob_lights_flood</NODE_ID>
 					<ANIM_NAME>ovhd_knob_lights_flood</ANIM_NAME>
 					<POTENTIOMETER>70</POTENTIOMETER>
-					<SIMVAR_INDEX>3</SIMVAR_INDEX>
-					<SIMVAR_TO_WATCH_0>LIGHT PANEL:3</SIMVAR_TO_WATCH_0>
 					<TT_DESCRIPTION_ID>@TT_Package.AIRLINER_OVHD_KNOB_LIGHT_GLARESHIELD_PANELFLOOD_TITLE</TT_DESCRIPTION_ID>
 					<TOOLTIP_TITLE>@TT_Package.AIRLINER_OVHD_KNOB_LIGHT_GLARESHIELD_PANELFLOOD_TITLE</TOOLTIP_TITLE>
 				</UseTemplate>
 			</Component>
 			<Component ID="Overhead">
 				<!-- Overhead Backlight -->
-				<UseTemplate Name="ASOBO_LIGHTING_Knob_Panel_Template">
+				<UseTemplate Name="ASOBO_LIGHTING_Knob_Potentiometer_Template">
 					<NODE_ID>knob_ovhd_lights_ckt_bkr</NODE_ID>
 					<ANIM_NAME>ovhd_knob_lights_ckt_bkr</ANIM_NAME>
 					<POTENTIOMETER>71</POTENTIOMETER>
-					<SIMVAR_INDEX>1</SIMVAR_INDEX>
-					<SIMVAR_TO_WATCH_0>LIGHT PANEL:1</SIMVAR_TO_WATCH_0>
 					<TT_DESCRIPTION_ID>@TT_Package.AIRLINER_OVHD_KNOB_LIGHT_CKT_BKR_ACTION</TT_DESCRIPTION_ID>
 					<TOOLTIP_TITLE>@TT_Package.AIRLINER_OVHD_KNOB_LIGHT_CKT_BKR_TITLE</TOOLTIP_TITLE>
 				</UseTemplate>
@@ -4512,19 +4729,10 @@
 
 		<Component ID="TT_INOP">
 			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>switch_ovhd_lights_storm</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
 				<NODE_ID>switch_heaters_side_1</NODE_ID>
 			</UseTemplate>
 			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
 				<NODE_ID>switch_heaters_side_2</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>knob_side_panel_01</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>knob_side_panel_02</NODE_ID>
 			</UseTemplate>
 			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
 				<NODE_ID>btn_side_ptt_l</NODE_ID>
@@ -4569,12 +4777,6 @@
 				<NODE_ID>knob_source_select_eiu_r</NODE_ID>
 			</UseTemplate>
 			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>knob_crt_pilot</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>knob_crt_copilot</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
 				<NODE_ID>knob_eicas_master_eiu_sel</NODE_ID>
 			</UseTemplate>
 			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
@@ -4584,46 +4786,7 @@
 				<NODE_ID>knob_eicas_master_fmc_master</NODE_ID>
 			</UseTemplate>
 			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_gears_flaps_arm</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
 				<NODE_ID>btn_side_clock_r001</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>cover_gears_altn_nose_body</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_gears_altn_nose_body2</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>cover_gears_altn_wing</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_gears_altn_wing</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_gnd_prox_gs_inhibit</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>cover_gnd_prox_flap_ovrd</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_gnd_prox_flap_ovrd</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>cover_gnd_prox_gear_ovrd</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_gnd_prox_gear_ovrd</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>cover_gnd_prox_terr_ovrd</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>cover_gnd_prox_rwy_ovrd</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_gnd_prox_rwy_ovrd</NODE_ID>
 			</UseTemplate>
 			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
 				<NODE_ID>push_aural_reset</NODE_ID>
@@ -4875,63 +5038,6 @@
 				<NODE_ID>btn_rudder_01</NODE_ID>
 			</UseTemplate>
 			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_gcs_bot</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_map_bot</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_wxt_bot</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_wx_bot</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_tfr_bot</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_test</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_lr</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_auto</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_gcs_top</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_map_top</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_wxt_top</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_wx_top</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_tfr_top</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_gain_r</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>knob_wx_radar_gain_r2</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>knob_wx_radar_gain_r</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_gain_l</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>knob_wx_radar_gain_l2</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>knob_wx_radar_gain_l</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
 				<NODE_ID>push_ovhd_elt</NODE_ID>
 			</UseTemplate>
 			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
@@ -5080,9 +5186,6 @@
 			</UseTemplate>
 			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
 				<NODE_ID>btn_lights_test</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>knob_gears_altn_flaps</NODE_ID>
 			</UseTemplate>
 
 		</Component>
