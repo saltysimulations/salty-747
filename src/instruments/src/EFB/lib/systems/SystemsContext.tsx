@@ -287,12 +287,50 @@ export const SystemsProvider: FC<{ children: ReactNode | ReactNode[] }> = ({ chi
                 SimVar.SetSimVarValue("K:PARKING_BRAKES", "Number", 1);
             }
 
-            // Air Start Unit bleed boost on ground
+            // Air Start Unit & Bleed Duct Pressure + Bleed-Air Engine Start Gating
             const airStartConnected = SimVar.GetSimVarValue("L:SALTY_AIR_START_UNIT", "Bool") === 1;
-            if (airStartConnected && onGround) {
-                SimVar.SetSimVarValue("L:SALTY_PNEU_ASU_PSI", "psi", 42);
-            } else {
-                SimVar.SetSimVarValue("L:SALTY_PNEU_ASU_PSI", "psi", 0);
+            const apuRpm = SimVar.GetSimVarValue("APU PCT RPM", "percent");
+            const apuBleedSwitch = SimVar.GetSimVarValue("L:ELECTRICAL_APU_Bleed", "Bool") === 1;
+            const asuPsi = airStartConnected && onGround ? 42 : 0;
+            SimVar.SetSimVarValue("L:SALTY_PNEU_ASU_PSI", "psi", asuPsi);
+
+            let maxEngBleedPsi = 0;
+            for (let i = 1; i <= 4; i++) {
+                const n2 = SimVar.GetSimVarValue(`ENG N2 RPM:${i}`, "percent");
+                const bleedOn = SimVar.GetSimVarValue(`L:WT_748_BLEED_ON:${i}`, "Bool") === 1;
+                if (n2 > 50 && bleedOn) {
+                    maxEngBleedPsi = Math.max(maxEngBleedPsi, 36);
+                }
+            }
+            const apuBleedPsi = apuRpm > 85 && apuBleedSwitch ? 38 : 0;
+            const ductPsi = Math.max(asuPsi, apuBleedPsi, maxEngBleedPsi);
+            SimVar.SetSimVarValue("L:SALTY_BLEED_DUCT_PSI", "psi", ductPsi);
+
+            // Gate ground start combustion if bleed duct has insufficient pressure (< 15 PSI)
+            if (onGround && ductPsi < 15) {
+                for (let i = 1; i <= 4; i++) {
+                    const starterOn = SimVar.GetSimVarValue(`GENERAL ENG STARTER:${i}`, "Bool") === 1;
+                    const combustion = SimVar.GetSimVarValue(`ENG COMBUSTION:${i}`, "Bool") === 1;
+                    if (starterOn && !combustion) {
+                        SimVar.SetSimVarValue(`B:FUEL_Valve_Flow_Ctrl_${i}_Set`, "Number", 0);
+                    }
+                }
+            }
+
+            // High-speed outboard aileron lockout & hydraulic degradation state
+            const iasKts = SimVar.GetSimVarValue("AIRSPEED INDICATED", "knots");
+            const flapsPct = SimVar.GetSimVarValue("TRAILING EDGE FLAPS LEFT PERCENT", "percent");
+            SimVar.SetSimVarValue("L:SALTY_OUTBD_AIL_LOCKOUT", "Bool", iasKts > 240 && flapsPct < 1 ? 1 : 0);
+
+            // Reset any tripped pack fault on Pack Reset pushbutton press
+            if (SimVar.GetSimVarValue("L:SALTY_PACK_RESET", "Bool") === 1) {
+                SimVar.SetSimVarValue("L:SALTY_PACK_RESET", "Bool", 0);
+                for (let p = 1; p <= 3; p++) {
+                    if (activeFailuresRef.current.has(`PACK_FAIL_${p}` as FailureId)) {
+                        activeFailuresRef.current.delete(`PACK_FAIL_${p}` as FailureId);
+                        SimVar.SetSimVarValue(`L:SALTY_PACK_FAULT_${p}`, "Bool", 0);
+                    }
+                }
             }
 
             // 1) Random MTBF failures
@@ -406,6 +444,9 @@ export const SystemsProvider: FC<{ children: ReactNode | ReactNode[] }> = ({ chi
                     leaking,
                 };
             }) as [HydraulicSystemState, HydraulicSystemState, HydraulicSystemState, HydraulicSystemState];
+
+            const healthyHydCount = nextHyds.filter((h) => h.pressurePsi > 1200).length;
+            SimVar.SetSimVarValue("L:SALTY_HYD_DEGRADED", "Bool", healthyHydCount <= 2 ? 1 : 0);
 
             // 5) Brake Thermal & Wear Model
             const brakeL = SimVar.GetSimVarValue("BRAKE LEFT POSITION", "position");

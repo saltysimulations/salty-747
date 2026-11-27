@@ -1,7 +1,12 @@
 import React, { FC, useContext, useState } from "react";
 import styled from "styled-components";
+import { AirportRunway, FacilityType } from "@microsoft/msfs-sdk";
+import { parseMetar } from "@ninjomcs/metar-taf-parser-msfs";
 import { FlightContext } from "../../lib/FlightContext";
-import { PrimaryButton, SecondaryButton } from "../../components/Buttons";
+import { SettingsContext } from "../Settings/SettingsContext";
+import { facilityLoader, getAirportIcaoFromIdent } from "../../lib/facility";
+import { WeatherData } from "../../lib/weather";
+import { SecondaryButton } from "../../components/Buttons";
 import {
     AutobrakeSetting,
     calculateLandingPerformance,
@@ -14,15 +19,62 @@ import {
 
 type TabMode = "TAKEOFF" | "LANDING";
 
+interface ParsedRunwayEnd {
+    ident: string;
+    headingTrue: number;
+    lengthFt: number;
+    elevationFt: number;
+    slopePct: number;
+}
+
+function expandRunways(runways: readonly AirportRunway[]): ParsedRunwayEnd[] {
+    const list: ParsedRunwayEnd[] = [];
+    for (const r of runways) {
+        const parts = r.designation.split("-");
+        const lengthFt = Math.round(r.length * 3.28084);
+        const primaryElev = Math.round((r.primaryElevation || r.elevation) * 3.28084);
+        const secondaryElev = Math.round((r.secondaryElevation || r.elevation) * 3.28084);
+        const slopePrimary = r.length > 0 ? Number((((r.secondaryElevation - r.primaryElevation) / r.length) * 100).toFixed(1)) : 0;
+
+        list.push({
+            ident: parts[0] || r.designation,
+            headingTrue: Math.round(r.direction),
+            lengthFt,
+            elevationFt: primaryElev,
+            slopePct: slopePrimary,
+        });
+        if (parts[1]) {
+            list.push({
+                ident: parts[1],
+                headingTrue: Math.round((r.direction + 180) % 360),
+                lengthFt,
+                elevationFt: secondaryElev,
+                slopePct: -slopePrimary,
+            });
+        }
+    }
+    return list;
+}
+
 export const Performance: FC = () => {
     const { ofp } = useContext(FlightContext);
+    const { metarSource } = useContext(SettingsContext);
     const [tab, setTab] = useState<TabMode>("TAKEOFF");
+
+    // Airport & METAR lookup state
+    const [icaoInput, setIcaoInput] = useState<string>("");
+    const [runwayOptions, setRunwayOptions] = useState<ParsedRunwayEnd[]>([]);
+    const [selectedRwy, setSelectedRwy] = useState<string>("");
+    const [metarWindDir, setMetarWindDir] = useState<number | null>(null);
+    const [metarWindSpd, setMetarWindSpd] = useState<number>(0);
+    const [lookupStatus, setLookupStatus] = useState<string>("");
 
     // Shared airport / weather state
     const [runwayLengthFt, setRunwayLengthFt] = useState<number>(11500);
     const [runwayElevFt, setRunwayElevFt] = useState<number>(200);
     const [runwaySlopePct, setRunwaySlopePct] = useState<number>(0);
     const [headwindKts, setHeadwindKts] = useState<number>(8);
+    const [crosswindKts, setCrosswindKts] = useState<number>(0);
     const [oatC, setOatC] = useState<number>(18);
     const [qnhHpa, setQnhHpa] = useState<number>(1013);
     const [condition, setCondition] = useState<RunwayCondition>("DRY");
@@ -42,6 +94,66 @@ export const Performance: FC = () => {
     const [autobrake, setAutobrake] = useState<AutobrakeSetting>("2");
     const [gustKts, setGustKts] = useState<number>(0);
     const [reversersActive, setReversersActive] = useState<boolean>(true);
+
+    const applyRunwayWind = (rwy: ParsedRunwayEnd, windDir: number | null, windSpd: number) => {
+        setSelectedRwy(rwy.ident);
+        setRunwayLengthFt(rwy.lengthFt);
+        setRunwayElevFt(rwy.elevationFt);
+        setRunwaySlopePct(rwy.slopePct);
+        if (windDir !== null) {
+            const diffRad = ((windDir - rwy.headingTrue) * Math.PI) / 180;
+            setHeadwindKts(Math.round(windSpd * Math.cos(diffRad)));
+            setCrosswindKts(Math.round(Math.abs(windSpd * Math.sin(diffRad))));
+        }
+    };
+
+    const lookupAirport = async (overrideIcao?: string) => {
+        const icao = (overrideIcao ?? icaoInput).trim().toUpperCase();
+        if (icao.length < 3) return;
+        setIcaoInput(icao);
+        setLookupStatus("Loading...");
+
+        try {
+            const fac = await facilityLoader.getFacility(FacilityType.Airport, getAirportIcaoFromIdent(icao));
+            const expanded = expandRunways(fac.runways || []);
+            setRunwayOptions(expanded);
+
+            let windDir: number | null = null;
+            let windSpd = 0;
+            let gust = 0;
+            try {
+                const rawMetar = await WeatherData.fetchMetar(icao, metarSource);
+                if (rawMetar) {
+                    const m = parseMetar(rawMetar);
+                    if (m.temperature !== undefined) setOatC(m.temperature);
+                    if (m.altimeter) {
+                        const qnh = m.altimeter.unit === "inHg" ? Math.round(m.altimeter.value * 33.8639) : Math.round(m.altimeter.value);
+                        setQnhHpa(qnh);
+                    }
+                    if (m.wind) {
+                        windDir = m.wind.degrees ?? null;
+                        windSpd = m.wind.speed ?? 0;
+                        gust = m.wind.gust ? Math.max(0, m.wind.gust - windSpd) : 0;
+                        setMetarWindDir(windDir);
+                        setMetarWindSpd(windSpd);
+                        setGustKts(gust);
+                    }
+                    setLookupStatus(`${icao} METAR & ${expanded.length} RWYs loaded`);
+                } else {
+                    setLookupStatus(`${icao}: ${expanded.length} RWYs loaded (no METAR)`);
+                }
+            } catch {
+                setLookupStatus(`${icao}: ${expanded.length} RWYs loaded`);
+            }
+
+            if (expanded.length > 0) {
+                applyRunwayWind(expanded[0], windDir, windSpd);
+            }
+        } catch {
+            setRunwayOptions([]);
+            setLookupStatus(`Airport ${icao} not found`);
+        }
+    };
 
     const syncFromSimAndOfp = () => {
         const simWeight = Math.round(SimVar.GetSimVarValue("TOTAL WEIGHT", "lbs"));
@@ -68,6 +180,10 @@ export const Performance: FC = () => {
             if (estTow > 300000) setTowLbs(estTow);
             if (estLdw > 300000) setLdwLbs(Math.min(763000, estLdw));
         }
+        const targetIcao = tab === "TAKEOFF" ? ofp?.origin?.icao_code : ofp?.destination?.icao_code;
+        if (targetIcao) {
+            lookupAirport(targetIcao);
+        }
     };
 
     const parsedAtm = assumedTempInput.trim() === "" ? null : Number(assumedTempInput);
@@ -78,6 +194,7 @@ export const Performance: FC = () => {
         runwayElevationFt: runwayElevFt,
         runwaySlopePct,
         headwindKts,
+        crosswindKts,
         oatC,
         qnhHpa,
         condition,
@@ -94,6 +211,7 @@ export const Performance: FC = () => {
         runwayElevationFt: runwayElevFt,
         runwaySlopePct,
         headwindKts,
+        crosswindKts,
         gustKts,
         oatC,
         condition,
@@ -110,7 +228,7 @@ export const Performance: FC = () => {
             <Header>
                 <div>
                     <Title>Boeing 747-8i Onboard Performance Tool (OPT)</Title>
-                    <SubTitle>Runway, Thrust Derate, Trim & V-Speed Dispatch Calculator</SubTitle>
+                    <SubTitle>Runway, METAR Wind, Thrust Derate, Trim & V-Speed Dispatch Calculator</SubTitle>
                 </div>
                 <HeaderActions>
                     <SecondaryButton onClick={syncFromSimAndOfp} style={{ transform: "scale(0.88)" }}>
@@ -126,6 +244,33 @@ export const Performance: FC = () => {
                     </ModeSwitch>
                 </HeaderActions>
             </Header>
+
+            <LookupBar>
+                <IcaoInput
+                    type="text"
+                    maxLength={4}
+                    placeholder="ICAO (e.g. KJFK)"
+                    value={icaoInput}
+                    onChange={(e) => setIcaoInput(e.target.value.toUpperCase())}
+                />
+                <Pill active onClick={() => lookupAirport()}>
+                    Lookup Airport & METAR
+                </Pill>
+                {lookupStatus && <StatusText>{lookupStatus}</StatusText>}
+                {runwayOptions.length > 0 && (
+                    <RunwayScroll>
+                        {runwayOptions.map((r) => (
+                            <Pill
+                                key={r.ident}
+                                active={selectedRwy === r.ident}
+                                onClick={() => applyRunwayWind(r, metarWindDir, metarWindSpd)}
+                            >
+                                RWY {r.ident} ({r.lengthFt}ft)
+                            </Pill>
+                        ))}
+                    </RunwayScroll>
+                )}
+            </LookupBar>
 
             <Grid>
                 <Card>
@@ -143,11 +288,14 @@ export const Performance: FC = () => {
                         <Field label="Headwind (+ / - kt)">
                             <NumInput type="number" value={headwindKts} onChange={(e) => setHeadwindKts(Number(e.target.value) || 0)} />
                         </Field>
-                        <Field label="OAT (°C)">
-                            <NumInput type="number" value={oatC} onChange={(e) => setOatC(Number(e.target.value) || 0)} />
+                        <Field label="Crosswind (kt)">
+                            <NumInput type="number" value={crosswindKts} onChange={(e) => setCrosswindKts(Math.max(0, Number(e.target.value) || 0))} />
                         </Field>
-                        <Field label="QNH (hPa)">
-                            <NumInput type="number" value={qnhHpa} onChange={(e) => setQnhHpa(Number(e.target.value) || 1013)} />
+                        <Field label="OAT (°C) / QNH">
+                            <DualRow>
+                                <NumInput type="number" value={oatC} onChange={(e) => setOatC(Number(e.target.value) || 0)} />
+                                <NumInput type="number" value={qnhHpa} onChange={(e) => setQnhHpa(Number(e.target.value) || 1013)} />
+                            </DualRow>
                         </Field>
                     </FieldGrid>
 
@@ -162,7 +310,7 @@ export const Performance: FC = () => {
 
                     {tab === "TAKEOFF" ? (
                         <>
-                            <SectionTitle style={{ marginTop: 18 }}>Takeoff Configuration</SectionTitle>
+                            <SectionTitle style={{ marginTop: 14 }}>Takeoff Configuration</SectionTitle>
                             <FieldGrid>
                                 <Field label="TOW (lbs)">
                                     <NumInput type="number" value={towLbs} onChange={(e) => setTowLbs(Number(e.target.value) || 0)} />
@@ -196,7 +344,7 @@ export const Performance: FC = () => {
                         </>
                     ) : (
                         <>
-                            <SectionTitle style={{ marginTop: 18 }}>Landing Configuration</SectionTitle>
+                            <SectionTitle style={{ marginTop: 14 }}>Landing Configuration</SectionTitle>
                             <FieldGrid>
                                 <Field label="LDW (lbs)">
                                     <NumInput type="number" value={ldwLbs} onChange={(e) => setLdwLbs(Number(e.target.value) || 0)} />
@@ -305,7 +453,7 @@ const Page = styled.div`
     height: 100%;
     background: ${(props) => props.theme.bg};
     color: ${(props) => props.theme.text};
-    padding: 95px 38px 28px 38px;
+    padding: 90px 34px 20px 34px;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -316,16 +464,16 @@ const Header = styled.div`
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 18px;
+    margin-bottom: 12px;
 `;
 
 const Title = styled.div`
-    font-size: 30px;
+    font-size: 28px;
     font-weight: 700;
 `;
 
 const SubTitle = styled.div`
-    font-size: 16px;
+    font-size: 15px;
     color: ${(props) => props.theme.text};
     opacity: 0.7;
     margin-top: 2px;
@@ -334,7 +482,7 @@ const SubTitle = styled.div`
 const HeaderActions = styled.div`
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
 `;
 
 const ModeSwitch = styled.div`
@@ -347,18 +495,55 @@ const ModeSwitch = styled.div`
 
 const ModeBtn = styled.button<{ active: boolean }>`
     border: none;
-    padding: 10px 22px;
-    font-size: 16px;
+    padding: 9px 20px;
+    font-size: 15px;
     font-weight: 700;
     cursor: pointer;
     background: ${(props) => (props.active ? props.theme.select : "transparent")};
     color: ${(props) => (props.active ? "#fff" : props.theme.text)};
 `;
 
+const LookupBar = styled.div`
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    background: ${(props) => props.theme.primary};
+    border: 1px solid ${(props) => props.theme.border};
+    border-radius: 10px;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+`;
+
+const IcaoInput = styled.input`
+    width: 150px;
+    background: ${(props) => props.theme.bg};
+    color: ${(props) => props.theme.text};
+    border: 1px solid ${(props) => props.theme.border};
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: uppercase;
+`;
+
+const StatusText = styled.span`
+    font-size: 13px;
+    color: #4fa0fc;
+    font-weight: 600;
+`;
+
+const RunwayScroll = styled.div`
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    max-width: 100%;
+`;
+
 const Grid = styled.div`
     display: grid;
     grid-template-columns: 1.15fr 1fr;
-    gap: 22px;
+    gap: 20px;
     flex: 1;
 `;
 
@@ -366,22 +551,28 @@ const Card = styled.div`
     background: ${(props) => props.theme.primary};
     border: 1px solid ${(props) => props.theme.border};
     border-radius: 14px;
-    padding: 20px 24px;
+    padding: 18px 22px;
     display: flex;
     flex-direction: column;
 `;
 
 const SectionTitle = styled.div`
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 600;
     color: #4fa0fc;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 `;
 
 const FieldGrid = styled.div`
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
+    gap: 10px;
+`;
+
+const DualRow = styled.div`
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
 `;
 
 const FieldWrap = styled.div`
@@ -391,7 +582,7 @@ const FieldWrap = styled.div`
 `;
 
 const FieldLabel = styled.label`
-    font-size: 13px;
+    font-size: 12px;
     color: ${(props) => props.theme.text};
     opacity: 0.72;
 `;
@@ -401,18 +592,18 @@ const NumInput = styled.input`
     color: ${(props) => props.theme.text};
     border: 1px solid ${(props) => props.theme.border};
     border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 17px;
+    padding: 7px 9px;
+    font-size: 16px;
     font-weight: 600;
     width: 100%;
     box-sizing: border-box;
 `;
 
 const RowLabel = styled.div`
-    font-size: 14px;
+    font-size: 13px;
     color: ${(props) => props.theme.text};
     opacity: 0.72;
-    margin: 12px 0 6px 0;
+    margin: 10px 0 5px 0;
 `;
 
 const PillRow = styled.div`
@@ -426,19 +617,20 @@ const Pill = styled.button<{ active: boolean }>`
     background: ${(props) => (props.active ? props.theme.select : props.theme.bg)};
     color: ${(props) => (props.active ? "#fff" : props.theme.text)};
     border-radius: 8px;
-    padding: 7px 14px;
-    font-size: 14px;
+    padding: 6px 12px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
+    white-space: nowrap;
 `;
 
 const StatusBanner = styled.div<{ valid: boolean }>`
-    padding: 12px 16px;
+    padding: 10px 14px;
     border-radius: 10px;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 700;
     text-align: center;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     background: ${(props) => (props.valid ? "rgba(34, 197, 94, 0.16)" : "rgba(239, 68, 68, 0.2)")};
     color: ${(props) => (props.valid ? "#22c55e" : "#ef4444")};
     border: 1px solid ${(props) => (props.valid ? "#22c55e" : "#ef4444")};
@@ -447,22 +639,22 @@ const StatusBanner = styled.div<{ valid: boolean }>`
 const ResultsGrid = styled.div`
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    gap: 10px;
 `;
 
 const MetricCard = styled.div<{ highlight?: boolean; alert?: boolean }>`
     background: ${(props) => props.theme.bg};
     border: 1px solid ${(props) => (props.alert ? "#ef4444" : props.highlight ? "#4fa0fc" : props.theme.border)};
     border-radius: 10px;
-    padding: 12px 14px;
+    padding: 10px 14px;
 
     .lbl {
-        font-size: 13px;
+        font-size: 12px;
         color: ${(props) => props.theme.text};
         opacity: 0.72;
     }
     .val {
-        font-size: 26px;
+        font-size: 24px;
         font-weight: 700;
         margin-top: 2px;
         color: ${(props) => (props.alert ? "#ef4444" : props.highlight ? "#4fa0fc" : props.theme.text)};
@@ -470,19 +662,19 @@ const MetricCard = styled.div<{ highlight?: boolean; alert?: boolean }>`
 `;
 
 const WarningList = styled.div`
-    margin-top: 14px;
+    margin-top: 12px;
     padding: 10px 14px;
     border-radius: 8px;
     background: rgba(239, 68, 68, 0.12);
     color: #ef4444;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
 `;
 
 const FmcHint = styled.div`
     margin-top: auto;
-    padding-top: 14px;
-    font-size: 14px;
+    padding-top: 12px;
+    font-size: 13px;
     color: ${(props) => props.theme.text};
     opacity: 0.75;
 `;

@@ -265,6 +265,34 @@
       </Requires>
     </Sound>
 
+	<Sound WwiseData="true" WwiseEvent="wailer" ViewPoint="Inside" NodeName="COMPASS_CYLINDER" SimVar="L:SALTY_FIRE_TEST" Units="BOOL" Index="0">
+	  <Range LowerBound="1" />
+	  <Requires SimVar="ELECTRICAL MASTER BATTERY" Units="BOOL" Index="0">
+        <Range LowerBound="1" />
+      </Requires>
+    </Sound>
+
+	<Sound WwiseData="true" WwiseEvent="wailer" ViewPoint="Inside" NodeName="COMPASS_CYLINDER" SimVar="L:SALTY_CABIN_ALT_WARN" Units="BOOL" Index="0">
+	  <Range LowerBound="1" />
+	  <Requires SimVar="ELECTRICAL MASTER BATTERY" Units="BOOL" Index="0">
+        <Range LowerBound="1" />
+      </Requires>
+    </Sound>
+
+	<Sound WwiseData="true" WwiseEvent="caution_aural" ViewPoint="Inside" NodeName="COMPASS_CYLINDER" Continuous="false" SimVar="L:SALTY_BRAKE_OVERHEAT" Units="BOOL" Index="0">
+	  <Range LowerBound="1" />
+	  <Requires SimVar="ELECTRICAL MASTER BATTERY" Units="BOOL" Index="0">
+        <Range LowerBound="1" />
+      </Requires>
+    </Sound>
+
+	<Sound WwiseData="true" WwiseEvent="uplink_chime" ViewPoint="Inside" NodeName="COMPASS_CYLINDER" Continuous="false" SimVar="L:SALTY_UPLINK_CHIME" Units="BOOL" Index="0">
+	  <Range LowerBound="1" />
+	  <Requires SimVar="ELECTRICAL MASTER BATTERY" Units="BOOL" Index="0">
+        <Range LowerBound="1" />
+      </Requires>
+    </Sound>
+
   <!-- Cabin rattle ========================================================================================== -->
 
     <Sound WwiseData="true" WwiseEvent="rattle_cabin" ViewPoint="Inside" FadeOutType="2" FadeOutTime="0.5" ContinuousStopDelay="0.5" SimVar="SIM ON GROUND" Units="BOOLEAN" Index="0" >

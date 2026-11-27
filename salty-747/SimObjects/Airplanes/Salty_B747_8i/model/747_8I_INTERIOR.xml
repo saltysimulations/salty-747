@@ -2251,18 +2251,20 @@
 				<UseTemplate Name="ASOBO_GT_Knob_Dummy_Boeing">
 					<NODE_ID>knob_ovhd_air_cond_equip_cooling</NODE_ID>
 					<ANIM_NAME>ovhd_knob_air_cond_equip_cooling</ANIM_NAME>
-					<ANIM_CODE>50</ANIM_CODE>
+					<ANIM_CODE>(L:SALTY_EQUIP_COOLING) 50 * 50 +</ANIM_CODE>
 					<DONT_OVERRIDE_BASE_EMISSIVE>True</DONT_OVERRIDE_BASE_EMISSIVE>
 				</UseTemplate>
-				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_air_cond_hi_flow</NODE_ID>
-					<SEQ1_EMISSIVE_CODE>0</SEQ1_EMISSIVE_CODE>
+					<LEFT_SINGLE_CODE>(L:SALTY_AIR_HI_FLOW) ! (&gt;L:SALTY_AIR_HI_FLOW)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_AIR_HI_FLOW) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<NO_SEQ2/>
 				</UseTemplate>
-				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_air_cond_pack_rst</NODE_ID>
+					<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_PACK_RESET)</LEFT_SINGLE_CODE>
 					<NO_SEQ1/>
-					<SEQ2_EMISSIVE_CODE>0</SEQ2_EMISSIVE_CODE>
+					<SEQ2_EMISSIVE_CODE>(L:SALTY_PACK_FAULT_1) (L:SALTY_PACK_FAULT_2) or (L:SALTY_PACK_FAULT_3) or (L:SALTY_LAMP_TEST) or</SEQ2_EMISSIVE_CODE>
 				</UseTemplate>
 				<UseTemplate Name="WT_B74_Airliner_LVar_Switch_Template">
 					<IE_NAME>TRIM_AIR_LEFT</IE_NAME>
@@ -2320,11 +2322,11 @@
 				</UseTemplate>
 				<UseTemplate Name="ASOBO_GT_Anim">
 					<ANIM_NAME>ovhd_needle_outflow_r</ANIM_NAME>
-					<ANIM_CODE>100</ANIM_CODE>
+					<ANIM_CODE>(L:SALTY_PRESS_MAN_R) if{ 50 } els{ 100 (A:PRESSURIZATION PRESSURE DIFFERENTIAL, psi) 9.5 / 85 * - 0 max 100 min }</ANIM_CODE>
 				</UseTemplate>
 				<UseTemplate Name="ASOBO_GT_Anim">
 					<ANIM_NAME>ovhd_needle_outflow_l</ANIM_NAME>
-					<ANIM_CODE>100</ANIM_CODE>
+					<ANIM_CODE>(L:SALTY_PRESS_MAN_L) if{ 50 } els{ 100 (A:PRESSURIZATION PRESSURE DIFFERENTIAL, psi) 9.5 / 85 * - 0 max 100 min }</ANIM_CODE>
 				</UseTemplate>
 				<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
 					<NODE_ID>Needle_outflow_l</NODE_ID>
@@ -2895,37 +2897,55 @@
 						<NO_SEQ2/>
 					</DefaultTemplateParameters>
 					<Component ID="Left">
-						<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+						<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 							<NODE_ID>btn_autopilot_acpt_l</NODE_ID>
 							<ANIM_NAME>autopilot_push_acpt_l</ANIM_NAME>
 							<SEQ1_NODE_ID>btn_autopilot_acpt_l_text</SEQ1_NODE_ID>
+							<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_CPDLC_ACPT) 0 (&gt;L:SALTY_UPLINK_CHIME)</LEFT_SINGLE_CODE>
+							<WWISE_EVENT_1>datalink_button_in</WWISE_EVENT_1>
+							<WWISE_EVENT_2>datalink_button_out</WWISE_EVENT_2>
 						</UseTemplate>
-						<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+						<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 							<NODE_ID>btn_autopilot_rjct_l</NODE_ID>
 							<ANIM_NAME>autopilot_push_rjct_l</ANIM_NAME>
 							<SEQ1_NODE_ID>btn_autopilot_rjct_l_text</SEQ1_NODE_ID>
+							<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_CPDLC_RJCT) 0 (&gt;L:SALTY_UPLINK_CHIME)</LEFT_SINGLE_CODE>
+							<WWISE_EVENT_1>datalink_button_in</WWISE_EVENT_1>
+							<WWISE_EVENT_2>datalink_button_out</WWISE_EVENT_2>
 						</UseTemplate>
-						<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+						<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 							<NODE_ID>btn_autopilot_canc_l</NODE_ID>
 							<ANIM_NAME>autopilot_push_canc_l</ANIM_NAME>
 							<SEQ1_NODE_ID>btn_autopilot_canc_l_text</SEQ1_NODE_ID>
+							<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_CPDLC_CANC) 0 (&gt;L:SALTY_UPLINK_CHIME)</LEFT_SINGLE_CODE>
+							<WWISE_EVENT_1>datalink_button_in</WWISE_EVENT_1>
+							<WWISE_EVENT_2>datalink_button_out</WWISE_EVENT_2>
 						</UseTemplate>
 					</Component>
 					<Component ID="Right">
-						<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+						<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 							<NODE_ID>btn_autopilot_acpt_r</NODE_ID>
 							<ANIM_NAME>autopilot_push_acpt_r</ANIM_NAME>
 							<SEQ1_NODE_ID>btn_autopilot_acpt_r_text</SEQ1_NODE_ID>
+							<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_CPDLC_ACPT) 0 (&gt;L:SALTY_UPLINK_CHIME)</LEFT_SINGLE_CODE>
+							<WWISE_EVENT_1>datalink_button_in</WWISE_EVENT_1>
+							<WWISE_EVENT_2>datalink_button_out</WWISE_EVENT_2>
 						</UseTemplate>
-						<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+						<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 							<NODE_ID>btn_autopilot_canc_r</NODE_ID>
 							<ANIM_NAME>autopilot_push_canc_r</ANIM_NAME>
 							<SEQ1_NODE_ID>btn_autopilot_canc_r_text</SEQ1_NODE_ID>
+							<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_CPDLC_CANC) 0 (&gt;L:SALTY_UPLINK_CHIME)</LEFT_SINGLE_CODE>
+							<WWISE_EVENT_1>datalink_button_in</WWISE_EVENT_1>
+							<WWISE_EVENT_2>datalink_button_out</WWISE_EVENT_2>
 						</UseTemplate>
-						<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+						<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 							<NODE_ID>btn_autopilot_rjct_r</NODE_ID>
 							<ANIM_NAME>autopilot_push_rjct_r</ANIM_NAME>
 							<SEQ1_NODE_ID>btn_autopilot_rjct_r_text</SEQ1_NODE_ID>
+							<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_CPDLC_RJCT) 0 (&gt;L:SALTY_UPLINK_CHIME)</LEFT_SINGLE_CODE>
+							<WWISE_EVENT_1>datalink_button_in</WWISE_EVENT_1>
+							<WWISE_EVENT_2>datalink_button_out</WWISE_EVENT_2>
 						</UseTemplate>
 					</Component>
 				</Component>
@@ -3174,11 +3194,14 @@
 						<THRESHOLD_MOUSE>0.05</THRESHOLD_MOUSE>
 					</UseTemplate>
 
-					<UseTemplate Name="ASOBO_GT_Knob_Dummy_Boeing">
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>knob_gears_altn_flaps</NODE_ID>
 						<ANIM_NAME>gears_knob_altn_flaps</ANIM_NAME>
-						<ANIM_CODE>50</ANIM_CODE>
+						<LEFT_SINGLE_CODE>(L:SALTY_ALTN_FLAPS_ARM) ! (&gt;L:SALTY_ALTN_FLAPS_ARM)</LEFT_SINGLE_CODE>
+						<ANIM_CODE>(L:SALTY_ALTN_FLAPS_ARM) if{ 100 } els{ 50 }</ANIM_CODE>
 						<POTENTIOMETER>65</POTENTIOMETER>
+						<NO_SEQ1/>
+						<NO_SEQ2/>
 					</UseTemplate>
 
 					<!-- Alternate Flaps System - Not simulated -->

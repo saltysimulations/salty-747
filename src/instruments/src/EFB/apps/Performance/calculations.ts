@@ -11,6 +11,7 @@ export interface TakeoffInput {
     runwayElevationFt: number;
     runwaySlopePct: number;
     headwindKts: number; // positive = headwind, negative = tailwind
+    crosswindKts?: number;
     oatC: number;
     qnhHpa: number;
     condition: RunwayCondition;
@@ -40,6 +41,7 @@ export interface LandingInput {
     runwayElevationFt: number;
     runwaySlopePct: number;
     headwindKts: number;
+    crosswindKts?: number;
     gustKts: number;
     oatC: number;
     condition: RunwayCondition;
@@ -67,6 +69,10 @@ export function calculateTakeoffPerformance(input: TakeoffInput): TakeoffResult 
     }
     if (input.headwindKts < -15) {
         warnings.push("Tailwind exceeds 15 kt operational limit");
+    }
+    const maxXwind = input.condition === "DRY" ? 35 : input.condition === "WET" ? 25 : 15;
+    if ((input.crosswindKts ?? 0) > maxXwind) {
+        warnings.push(`Crosswind (${input.crosswindKts} kt) exceeds ${maxXwind} kt ${input.condition} limit`);
     }
 
     // Base V-speeds calibrated to Boeing 747-8i QRH/FCOM trends
@@ -144,6 +150,10 @@ export function calculateLandingPerformance(input: LandingInput): LandingResult 
 
     if (input.weightLbs > 763000) {
         warnings.push("Weight exceeds 747-8i MLW (763,000 lbs)");
+    }
+    const maxXwind = input.condition === "DRY" ? 35 : input.condition === "WET" ? 25 : 15;
+    if ((input.crosswindKts ?? 0) > maxXwind) {
+        warnings.push(`Crosswind (${input.crosswindKts} kt) exceeds ${maxXwind} kt ${input.condition} limit`);
     }
 
     const weightRatio = (wTons - 450) / 313; // 0 at 450k, 1 at 763k

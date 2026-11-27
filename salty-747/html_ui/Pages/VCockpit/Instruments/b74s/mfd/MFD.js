@@ -75916,17 +75916,21 @@ class B748GearDataInstrument {
         const oat = this.oat.get();
         const leftWheelRpm = this.leftWheelRpm.get();
         const rightWheelRpm = this.rightWheelRpm.get();
-        const left = this.leftBrakeTemps.map(sys => {
+        const left = this.leftBrakeTemps.map((sys, idx) => {
             this.updateBrakeTemperature(sys, oat, leftWheelRpm, this.leftBrakePressure.get(), deltaTime);
-            return this.mapTemperatureToDisplayNumber(sys.value.get());
+            const saltyTemp = SimVar.GetSimVarValue(`L:SALTY_BRAKE_TEMP:${idx % 2 === 0 ? 1 : 3}`, SimVarValueType.Celsius);
+            const effectiveTemp = Math.max(sys.value.get(), saltyTemp || 0);
+            return this.mapTemperatureToDisplayNumber(effectiveTemp);
         });
         if (this.previousValues[0].some((v, i) => left[i] !== v)) {
             this.gearPub.pub('left_main_gear_brake_temps', left, true);
             this.previousValues[0] = left;
         }
-        const right = this.rightBrakeTemps.map(sys => {
+        const right = this.rightBrakeTemps.map((sys, idx) => {
             this.updateBrakeTemperature(sys, oat, rightWheelRpm, this.rightBrakePressure.get(), deltaTime);
-            return this.mapTemperatureToDisplayNumber(sys.value.get());
+            const saltyTemp = SimVar.GetSimVarValue(`L:SALTY_BRAKE_TEMP:${idx % 2 === 0 ? 2 : 4}`, SimVarValueType.Celsius);
+            const effectiveTemp = Math.max(sys.value.get(), saltyTemp || 0);
+            return this.mapTemperatureToDisplayNumber(effectiveTemp);
         });
         if (this.previousValues[1].some((v, i) => right[i] !== v)) {
             this.gearPub.pub('right_main_gear_brake_temps', right, true);
@@ -77865,14 +77869,51 @@ class B748HydraulicsDataInstrument extends BoeingHydraulicDataInstrument {
     /** @inheritdoc */
     init() {
         super.init();
-        this.mapCircuitToTopic(v => this.pub.pub('b748_hyd_pressure_1', v, true, true), 1, 5);
-        this.mapReservoirToTopic(v => this.pub.pub('b748_hyd_reservoir_1', v, true, true), 1, 5);
-        this.mapCircuitToTopic(v => this.pub.pub('b748_hyd_pressure_2', v, true, true), 2, 6);
-        this.mapReservoirToTopic(v => this.pub.pub('b748_hyd_reservoir_2', v, true, true), 2, 6);
-        this.mapCircuitToTopic(v => this.pub.pub('b748_hyd_pressure_3', v, true, true), 3, 7);
-        this.mapReservoirToTopic(v => this.pub.pub('b748_hyd_reservoir_3', v, true, true), 3, 7);
-        this.mapCircuitToTopic(v => this.pub.pub('b748_hyd_pressure_4', v, true, true), 4, 8);
-        this.mapReservoirToTopic(v => this.pub.pub('b748_hyd_reservoir_4', v, true, true), 4, 8);
+        this.saltyHydLeaks = [false, false, false, false];
+        this.saltyHydPressures = [0, 0, 0, 0];
+        this.saltyHydReservoirs = [100, 100, 100, 100];
+        this.mapCircuitToTopic(v => {
+            this.saltyHydPressures[0] = v;
+            this.pub.pub('b748_hyd_pressure_1', this.saltyHydLeaks[0] ? 0 : v, true, true);
+        }, 1, 5);
+        this.mapReservoirToTopic(v => {
+            this.saltyHydReservoirs[0] = v;
+            this.pub.pub('b748_hyd_reservoir_1', this.saltyHydLeaks[0] ? 0 : v, true, true);
+        }, 1, 5);
+        this.mapCircuitToTopic(v => {
+            this.saltyHydPressures[1] = v;
+            this.pub.pub('b748_hyd_pressure_2', this.saltyHydLeaks[1] ? 0 : v, true, true);
+        }, 2, 6);
+        this.mapReservoirToTopic(v => {
+            this.saltyHydReservoirs[1] = v;
+            this.pub.pub('b748_hyd_reservoir_2', this.saltyHydLeaks[1] ? 0 : v, true, true);
+        }, 2, 6);
+        this.mapCircuitToTopic(v => {
+            this.saltyHydPressures[2] = v;
+            this.pub.pub('b748_hyd_pressure_3', this.saltyHydLeaks[2] ? 0 : v, true, true);
+        }, 3, 7);
+        this.mapReservoirToTopic(v => {
+            this.saltyHydReservoirs[2] = v;
+            this.pub.pub('b748_hyd_reservoir_3', this.saltyHydLeaks[2] ? 0 : v, true, true);
+        }, 3, 7);
+        this.mapCircuitToTopic(v => {
+            this.saltyHydPressures[3] = v;
+            this.pub.pub('b748_hyd_pressure_4', this.saltyHydLeaks[3] ? 0 : v, true, true);
+        }, 4, 8);
+        this.mapReservoirToTopic(v => {
+            this.saltyHydReservoirs[3] = v;
+            this.pub.pub('b748_hyd_reservoir_4', this.saltyHydLeaks[3] ? 0 : v, true, true);
+        }, 4, 8);
+        this.clockSub.on('simTime').atFrequency(1).handle(() => {
+            for (let i = 0; i < 4; i++) {
+                const leak = SimVar.GetSimVarValue(`L:SALTY_HYD_LEAK_${i + 1}`, SimVarValueType.Bool) === 1;
+                if (leak !== this.saltyHydLeaks[i]) {
+                    this.saltyHydLeaks[i] = leak;
+                    this.pub.pub(`b748_hyd_pressure_${i + 1}`, leak ? 0 : this.saltyHydPressures[i], true, true);
+                    this.pub.pub(`b748_hyd_reservoir_${i + 1}`, leak ? 0 : this.saltyHydReservoirs[i], true, true);
+                }
+            }
+        });
         this.clockSub.on('simTime').atFrequency(1).handle(this.updateFluidTemperatures.bind(this));
         this.systemTemps.forEach((temp, i) => temp.sub(v => {
             this.pub.pub(`b748_hyd_temperature_${i + 1}`, MathUtils.round(v), true, true);
@@ -81114,6 +81155,52 @@ class B748AutopilotAlerts {
     }
 }
 
+/**
+ * Publishes Salty custom systems & failure alerts to the Upper EICAS CAS.
+ */
+class SaltyCasAlerts {
+    constructor(bus) {
+        this.bus = bus;
+        const registrar = new CasRegistrationManager(this.bus);
+        const defs = [
+            { id: 'salty-fire-eng-1', msg: 'FIRE ENG 1', type: AnnunciationType.Warning, check: () => SimVar.GetSimVarValue('L:SALTY_FIRE_ENG_1', SimVarValueType.Bool) === 1 || SimVar.GetSimVarValue('L:SALTY_FIRE_TEST', SimVarValueType.Bool) === 1 },
+            { id: 'salty-fire-eng-2', msg: 'FIRE ENG 2', type: AnnunciationType.Warning, check: () => SimVar.GetSimVarValue('L:SALTY_FIRE_ENG_2', SimVarValueType.Bool) === 1 || SimVar.GetSimVarValue('L:SALTY_FIRE_TEST', SimVarValueType.Bool) === 1 },
+            { id: 'salty-fire-eng-3', msg: 'FIRE ENG 3', type: AnnunciationType.Warning, check: () => SimVar.GetSimVarValue('L:SALTY_FIRE_ENG_3', SimVarValueType.Bool) === 1 || SimVar.GetSimVarValue('L:SALTY_FIRE_TEST', SimVarValueType.Bool) === 1 },
+            { id: 'salty-fire-eng-4', msg: 'FIRE ENG 4', type: AnnunciationType.Warning, check: () => SimVar.GetSimVarValue('L:SALTY_FIRE_ENG_4', SimVarValueType.Bool) === 1 || SimVar.GetSimVarValue('L:SALTY_FIRE_TEST', SimVarValueType.Bool) === 1 },
+            { id: 'salty-fire-apu', msg: 'FIRE APU', type: AnnunciationType.Warning, check: () => SimVar.GetSimVarValue('L:SALTY_APU_FIRE', SimVarValueType.Bool) === 1 || SimVar.GetSimVarValue('L:SALTY_FIRE_TEST', SimVarValueType.Bool) === 1 },
+            { id: 'salty-cabin-alt', msg: 'CABIN ALTITUDE', type: AnnunciationType.Warning, check: () => SimVar.GetSimVarValue('L:SALTY_CABIN_ALT_WARN', SimVarValueType.Bool) === 1 },
+            { id: 'salty-brakes-ovht', msg: 'BRAKES', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_BRAKE_OVERHEAT', SimVarValueType.Bool) === 1 },
+            { id: 'salty-idg-1', msg: 'ELEC DRIVE 1', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_IDG_FAULT_1', SimVarValueType.Bool) === 1 || SimVar.GetSimVarValue('L:SALTY_IDG_DISC_1', SimVarValueType.Bool) === 1 },
+            { id: 'salty-idg-2', msg: 'ELEC DRIVE 2', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_IDG_FAULT_2', SimVarValueType.Bool) === 1 || SimVar.GetSimVarValue('L:SALTY_IDG_DISC_2', SimVarValueType.Bool) === 1 },
+            { id: 'salty-idg-3', msg: 'ELEC DRIVE 3', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_IDG_FAULT_3', SimVarValueType.Bool) === 1 || SimVar.GetSimVarValue('L:SALTY_IDG_DISC_3', SimVarValueType.Bool) === 1 },
+            { id: 'salty-idg-4', msg: 'ELEC DRIVE 4', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_IDG_FAULT_4', SimVarValueType.Bool) === 1 || SimVar.GetSimVarValue('L:SALTY_IDG_DISC_4', SimVarValueType.Bool) === 1 },
+            { id: 'salty-hyd-1', msg: 'HYD PRESS SYS 1', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_HYD_LEAK_1', SimVarValueType.Bool) === 1 },
+            { id: 'salty-hyd-2', msg: 'HYD PRESS SYS 2', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_HYD_LEAK_2', SimVarValueType.Bool) === 1 },
+            { id: 'salty-hyd-3', msg: 'HYD PRESS SYS 3', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_HYD_LEAK_3', SimVarValueType.Bool) === 1 },
+            { id: 'salty-hyd-4', msg: 'HYD PRESS SYS 4', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_HYD_LEAK_4', SimVarValueType.Bool) === 1 },
+            { id: 'salty-eec-1', msg: 'EEC MODE 1', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_EEC_ALTN_1', SimVarValueType.Bool) === 1 },
+            { id: 'salty-eec-2', msg: 'EEC MODE 2', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_EEC_ALTN_2', SimVarValueType.Bool) === 1 },
+            { id: 'salty-eec-3', msg: 'EEC MODE 3', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_EEC_ALTN_3', SimVarValueType.Bool) === 1 },
+            { id: 'salty-eec-4', msg: 'EEC MODE 4', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_EEC_ALTN_4', SimVarValueType.Bool) === 1 },
+            { id: 'salty-chocks', msg: 'WHEEL CHOCKS', type: AnnunciationType.Advisory, check: () => SimVar.GetSimVarValue('L:SALTY_WHEEL_CHOCKS', SimVarValueType.Bool) === 1 },
+            { id: 'salty-rat', msg: 'RAT UNLOCKED', type: AnnunciationType.Advisory, check: () => SimVar.GetSimVarValue('L:SALTY_RAT_DEPLOYED', SimVarValueType.Bool) === 1 },
+            { id: 'salty-util-l', msg: 'ELEC UTIL BUS L', type: AnnunciationType.Advisory, check: () => SimVar.GetSimVarValue('L:SALTY_UTILITY_PWR_L', SimVarValueType.Bool) === 1 },
+            { id: 'salty-util-r', msg: 'ELEC UTIL BUS R', type: AnnunciationType.Advisory, check: () => SimVar.GetSimVarValue('L:SALTY_UTILITY_PWR_R', SimVarValueType.Bool) === 1 },
+        ];
+        const bindings = defs.map(d => {
+            registrar.register({ uuid: d.id, message: d.msg, debounceTime: 250 });
+            const subj = Subject.create(false);
+            CasAlertTransporter.create(this.bus, d.id, d.type).bind(subj, v => v);
+            return { subj, check: d.check };
+        });
+        this.bus.getSubscriber().on('simTime').atFrequency(2).handle(() => {
+            for (const b of bindings) {
+                b.subj.set(b.check());
+            }
+        });
+    }
+}
+
 var AircraftStateCrewAlertIDs;
 (function (AircraftStateCrewAlertIDs) {
     AircraftStateCrewAlertIDs["DoorAftCargo"] = "74-acstate-door-aft-cargo-open";
@@ -84132,9 +84219,9 @@ class B748Hydraulics extends DisplayPaneView {
         this.pressureDisplay3 = this.createPressureDisplaySubject();
         this.pressureDisplay4 = this.createPressureDisplaySubject();
         this.hydReservoir1 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_1').whenChangedBy(0.1), 0);
-        this.hydReservoir2 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_1').whenChangedBy(0.1), 0);
-        this.hydReservoir3 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_1').whenChangedBy(0.1), 0);
-        this.hydReservoir4 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_1').whenChangedBy(0.1), 0);
+        this.hydReservoir2 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_2').whenChangedBy(0.1), 0);
+        this.hydReservoir3 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_3').whenChangedBy(0.1), 0);
+        this.hydReservoir4 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_4').whenChangedBy(0.1), 0);
         this.reservoirDisplay1 = this.createReservoirDisplaySubject();
         this.reservoirDisplay2 = this.createReservoirDisplaySubject();
         this.reservoirDisplay3 = this.createReservoirDisplaySubject();
@@ -85908,9 +85995,9 @@ class B748Status extends DisplayPaneView {
         this.pressureDisplay3 = this.createPressureDisplaySubject();
         this.pressureDisplay4 = this.createPressureDisplaySubject();
         this.hydReservoir1 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_1').whenChangedBy(0.1), 0);
-        this.hydReservoir2 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_1').whenChangedBy(0.1), 0);
-        this.hydReservoir3 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_1').whenChangedBy(0.1), 0);
-        this.hydReservoir4 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_1').whenChangedBy(0.1), 0);
+        this.hydReservoir2 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_2').whenChangedBy(0.1), 0);
+        this.hydReservoir3 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_3').whenChangedBy(0.1), 0);
+        this.hydReservoir4 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_4').whenChangedBy(0.1), 0);
         this.reservoirDisplay1 = this.createReservoirDisplaySubject();
         this.reservoirDisplay2 = this.createReservoirDisplaySubject();
         this.reservoirDisplay3 = this.createReservoirDisplaySubject();
@@ -86261,6 +86348,7 @@ class WTB748MfdInstrument extends WTB748FsInstrument {
             new VnavAlerts(this.bus);
             new IrsAlerts(this.bus);
             new B748AutopilotAlerts(this.bus);
+            new SaltyCasAlerts(this.bus);
             new AirConAlerts(this.bus);
             new FuelCrewAlerts(this.bus, this.config);
             new ChecklistCrewAlerts(this.bus, this.boeingChecklistRepo, this.activeRoutePerformancePlan);
