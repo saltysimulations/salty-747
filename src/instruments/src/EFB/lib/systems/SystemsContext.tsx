@@ -3,7 +3,13 @@ import { SaltyDataStore } from "@shared/persistence";
 import { useSetting } from "../../hooks/useSettings";
 import { BoeingIrsAlignTimeMode } from "../settings";
 import { applyFailureSideEffects, FAILURE_CATALOG } from "./failures";
-import { applyPanelPreset, captureCurrentPanelState, loadSavedPanelStateFromStore, savePanelStateToStore } from "./panelStates";
+import {
+    applyPanelPreset,
+    captureCurrentPanelState,
+    loadSavedPanelStateFromStore,
+    PresetVerificationReport,
+    savePanelStateToStore,
+} from "./panelStates";
 import { acLogger } from "./logger";
 import {
     AirframeWearState,
@@ -37,8 +43,18 @@ function loadWear(): AirframeWearState {
     }
 }
 
+export interface PresetStatusState {
+    pending: boolean;
+    ok: boolean;
+    preset: PanelStatePreset;
+    message: string;
+    issues: string[];
+    timestamp: string;
+}
+
 interface SystemsContextValue {
     snapshot: SystemsSnapshot;
+    lastPresetStatus: PresetStatusState | null;
     triggerFailure: (id: FailureId) => void;
     clearFailure: (id: FailureId) => void;
     clearAllFailures: () => void;
@@ -111,6 +127,7 @@ const initialSnapshot: SystemsSnapshot = {
 
 const SystemsContext = createContext<SystemsContextValue>({
     snapshot: initialSnapshot,
+    lastPresetStatus: null,
     triggerFailure: () => {},
     clearFailure: () => {},
     clearAllFailures: () => {},
@@ -141,6 +158,7 @@ export const SystemsProvider: FC<{ children: ReactNode | ReactNode[] }> = ({ chi
     });
 
     const activeFailuresRef = useRef<Set<FailureId>>(new Set());
+    const [lastPresetStatus, setLastPresetStatus] = useState<PresetStatusState | null>(null);
     const randomEnabledRef = useRef<boolean>(false);
     const mtbfRef = useRef<number>(250);
     const wearRef = useRef<AirframeWearState>(loadWear());
@@ -232,10 +250,35 @@ export const SystemsProvider: FC<{ children: ReactNode | ReactNode[] }> = ({ chi
             if (preset === "READY_FOR_TAKEOFF") {
                 clearAllFailures();
             }
-            applyPanelPreset(preset);
-            acLogger.info("STATE", `Applied panel preset: ${preset}`);
+            setLastPresetStatus({
+                pending: true,
+                ok: true,
+                preset,
+                message: `Applying ${preset}... verifying SimVars & buses`,
+                issues: [],
+                timestamp: new Date().toISOString(),
+            });
+            applyPanelPreset(preset, (report: PresetVerificationReport) => {
+                setLastPresetStatus({
+                    pending: false,
+                    ok: report.ok,
+                    preset: report.preset,
+                    message: report.message,
+                    issues: report.issues,
+                    timestamp: new Date().toISOString(),
+                });
+            });
         } catch (err) {
-            acLogger.error("STATE", `Failed to apply ${preset}: ${err instanceof Error ? err.message : String(err)}`);
+            const msg = `Failed to apply ${preset}: ${err instanceof Error ? err.message : String(err)}`;
+            acLogger.error("STATE", msg);
+            setLastPresetStatus({
+                pending: false,
+                ok: false,
+                preset,
+                message: msg,
+                issues: [msg],
+                timestamp: new Date().toISOString(),
+            });
         }
     }, [clearAllFailures]);
 
@@ -560,6 +603,7 @@ export const SystemsProvider: FC<{ children: ReactNode | ReactNode[] }> = ({ chi
         <SystemsContext.Provider
             value={{
                 snapshot,
+                lastPresetStatus,
                 triggerFailure,
                 clearFailure,
                 clearAllFailures,

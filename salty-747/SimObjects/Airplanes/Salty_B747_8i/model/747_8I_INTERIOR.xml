@@ -259,6 +259,8 @@
 				<UPDATE_CODE>
 					(L:SALTY_PANEL_STATE_CMD) 1 == if{
 						0 (&gt;L:SALTY_PANEL_STATE_CMD)
+						0 (&gt;L:SALTY_TAKEOFF_ASSIST)
+						0 (&gt;L:SALTY_AIR_START_UNIT)
 						5 (&gt;K:FUELSYSTEM_VALVE_CLOSE)
 						6 (&gt;K:FUELSYSTEM_VALVE_CLOSE)
 						7 (&gt;K:FUELSYSTEM_VALVE_CLOSE)
@@ -282,6 +284,18 @@
 						0 (&gt;L:WT_748_FUEL_PUMP_2_AFT_ON)
 						0 (&gt;L:WT_748_FUEL_PUMP_3_AFT_ON)
 						(&gt;K:ENGINE_AUTO_SHUTDOWN)
+						0 (&gt;K:MIXTURE1_SET)
+						0 (&gt;K:MIXTURE2_SET)
+						0 (&gt;K:MIXTURE3_SET)
+						0 (&gt;K:MIXTURE4_SET)
+						0 (&gt;K:BEACON_LIGHTS_SET)
+						0 (&gt;K:LOGO_LIGHTS_SET)
+						0 (&gt;K:NAV_LIGHTS_SET)
+						0 (&gt;K:STROBES_SET)
+						0 (&gt;L:XMLVAR_HYDRAULICS_DEMAND_1)
+						0 (&gt;L:XMLVAR_HYDRAULICS_DEMAND_2)
+						0 (&gt;L:XMLVAR_HYDRAULICS_DEMAND_3)
+						0 (&gt;L:XMLVAR_HYDRAULICS_DEMAND_4)
 						0 (&gt;L:WT_748_BLEED_ON:1)
 						0 (&gt;L:WT_748_BLEED_ON:2)
 						0 (&gt;L:WT_748_BLEED_ON:3)
@@ -289,47 +303,49 @@
 						0 (&gt;L:WT_748_PACK_ON:1)
 						0 (&gt;L:WT_748_PACK_ON:2)
 						0 (&gt;L:WT_748_PACK_ON:3)
-						0 (&gt;L:XMLVAR_HYDRAULICS_DEMAND_1)
-						0 (&gt;L:XMLVAR_HYDRAULICS_DEMAND_2)
-						0 (&gt;L:XMLVAR_HYDRAULICS_DEMAND_3)
-						0 (&gt;L:XMLVAR_HYDRAULICS_DEMAND_4)
-						0 1 (&gt;K:2:APU_GENERATOR_SWITCH_SET)
-						0 2 (&gt;K:2:APU_GENERATOR_SWITCH_SET)
-						0 (&gt;L:XMLVAR_APU_StarterKnob_Pos)
-						(&gt;K:APU_OFF_SWITCH)
 						0 (&gt;L:ELECTRICAL_APU_Bleed)
+						(A:APU GENERATOR SWITCH:1, Bool) if{ 1 0 (&gt;K:2:APU_GENERATOR_SWITCH_SET) }
+						(A:APU GENERATOR SWITCH:2, Bool) if{ 2 0 (&gt;K:2:APU_GENERATOR_SWITCH_SET) }
+						(&gt;K:APU_OFF_SWITCH)
+						0 (&gt;L:XMLVAR_APU_StarterKnob_Pos)
+						(&gt;K:YAW_DAMPER_OFF)
+						0 (&gt;L:WT_748_Yaw_Damper:1)
+						0 (&gt;L:WT_748_Yaw_Damper:2)
+						0 (&gt;L:B748_IRS_Knob_State:1)
+						0 (&gt;L:B748_IRS_Knob_State:2)
+						0 (&gt;L:B748_IRS_Knob_State:3)
 						0 1 (&gt;K:2:SET_EXTERNAL_POWER)
 						0 2 (&gt;K:2:SET_EXTERNAL_POWER)
 						0 (&gt;L:EXT_PWR_COMMANDED:1)
 						0 (&gt;L:EXT_PWR_COMMANDED:2)
-						(&gt;K:YAW_DAMPER_OFF)
-						0 (&gt;L:B748_IRS_Knob_State:1)
-						0 (&gt;L:B748_IRS_Knob_State:2)
-						0 (&gt;L:B748_IRS_Knob_State:3)
-						1 (&gt;L:XMLVAR_ELECTRICAL_EmerLights_Cover_Opened)
 						0 (&gt;L:XMLVAR_EMER_LIGHTS_ARMED)
 						0 (&gt;L:XMLVAR_StandbyPower_Selector)
+						0 (&gt;K:AVIONICS_MASTER_SET)
+						1 (&gt;K:MASTER_BATTERY_OFF)
 						0 (&gt;L:XMLVAR_Battery_Switch_State)
 						6 (A:1:BUS CONNECTION ON:7, Bool) 1 == if{ 6 7 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
 						12 (A:1:BUS CONNECTION ON:13, Bool) 1 == if{ 12 13 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
-						0 (&gt;K:BEACON_LIGHTS_SET)
-						0 (&gt;K:LOGO_LIGHTS_SET)
-						0 (&gt;K:NAV_LIGHTS_SET)
-						0 (&gt;K:STROBES_SET)
+						1 (&gt;L:SALTY_WHEEL_CHOCKS)
 					}
 					(L:SALTY_PANEL_STATE_CMD) 2 == if{
 						0 (&gt;L:SALTY_PANEL_STATE_CMD)
+						0 (&gt;L:SALTY_TAKEOFF_ASSIST)
 						1 (&gt;K:MASTER_BATTERY_ON)
-						2 (&gt;K:MASTER_BATTERY_ON)
 						1 (&gt;L:XMLVAR_Battery_Switch_State)
 						6 (A:1:BUS CONNECTION ON:7, Bool) 0 == if{ 6 7 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
 						12 (A:1:BUS CONNECTION ON:13, Bool) 0 == if{ 12 13 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
 						1 (&gt;L:XMLVAR_StandbyPower_Selector)
-						1 1 (&gt;K:2:SET_EXTERNAL_POWER)
-						1 2 (&gt;K:2:SET_EXTERNAL_POWER)
-						1 (&gt;L:EXT_PWR_COMMANDED:1)
-						1 (&gt;L:EXT_PWR_COMMANDED:2)
 						1 (&gt;K:AVIONICS_MASTER_SET)
+						(A:CIRCUIT SWITCH ON:21, Bool) 0 == if{ 21 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
+						(A:CIRCUIT SWITCH ON:22, Bool) 0 == if{ 22 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
+						(A:CIRCUIT SWITCH ON:23, Bool) 0 == if{ 23 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
+						(A:CIRCUIT SWITCH ON:24, Bool) 0 == if{ 24 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
+						(A:CIRCUIT SWITCH ON:25, Bool) 0 == if{ 25 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
+						(A:CIRCUIT SWITCH ON:26, Bool) 0 == if{ 26 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
+						(A:CIRCUIT SWITCH ON:27, Bool) 0 == if{ 27 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
+						(A:CIRCUIT SWITCH ON:28, Bool) 0 == if{ 28 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
+						(A:CIRCUIT SWITCH ON:29, Bool) 0 == if{ 29 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
+						(A:CIRCUIT SWITCH ON:118, Bool) 0 == if{ 118 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
 						80 25 (&gt;K:2:LIGHT_POTENTIOMETER_SET)
 						80 26 (&gt;K:2:LIGHT_POTENTIOMETER_SET)
 						80 27 (&gt;K:2:LIGHT_POTENTIOMETER_SET)
@@ -337,12 +353,21 @@
 						80 29 (&gt;K:2:LIGHT_POTENTIOMETER_SET)
 						80 30 (&gt;K:2:LIGHT_POTENTIOMETER_SET)
 						85 50 (&gt;K:2:LIGHT_POTENTIOMETER_SET)
+						1 1 (&gt;K:2:SET_EXTERNAL_POWER)
+						1 2 (&gt;K:2:SET_EXTERNAL_POWER)
+						1 (&gt;L:EXT_PWR_COMMANDED:1)
+						1 (&gt;L:EXT_PWR_COMMANDED:2)
+						(A:CIRCUIT ON:21, Bool) 0 == if{
+							8 (&gt;K:ELECTRICAL_EXECUTE_PROCEDURE)
+							9 (&gt;K:ELECTRICAL_EXECUTE_PROCEDURE)
+						}
 						2 (&gt;L:B748_IRS_Knob_State:1)
 						2 (&gt;L:B748_IRS_Knob_State:2)
 						2 (&gt;L:B748_IRS_Knob_State:3)
 						(&gt;H:WT_AUTO_SET_IRS_POS)
 						(&gt;K:YAW_DAMPER_ON)
-						0 (&gt;L:XMLVAR_ELECTRICAL_EmerLights_Cover_Opened)
+						1 (&gt;L:WT_748_Yaw_Damper:1)
+						1 (&gt;L:WT_748_Yaw_Damper:2)
 						1 (&gt;L:XMLVAR_EMER_LIGHTS_ARMED)
 						1 (&gt;L:WT_748_BLEED_ON:1)
 						1 (&gt;L:WT_748_BLEED_ON:2)
@@ -354,7 +379,7 @@
 						0 (&gt;L:XMLVAR_HYDRAULICS_DEMAND_1)
 						0 (&gt;L:XMLVAR_HYDRAULICS_DEMAND_2)
 						0 (&gt;L:XMLVAR_HYDRAULICS_DEMAND_3)
-						3 (&gt;L:XMLVAR_HYDRAULICS_DEMAND_4)
+						2 (&gt;L:XMLVAR_HYDRAULICS_DEMAND_4)
 						1 (&gt;K:NAV_LIGHTS_SET)
 						1 (&gt;K:LOGO_LIGHTS_SET)
 						0 (&gt;K:BEACON_LIGHTS_SET)
@@ -362,20 +387,27 @@
 						6 (&gt;K:FUELSYSTEM_VALVE_CLOSE)
 						7 (&gt;K:FUELSYSTEM_VALVE_CLOSE)
 						8 (&gt;K:FUELSYSTEM_VALVE_CLOSE)
+						1 (&gt;L:SALTY_WHEEL_CHOCKS)
 					}
 					(L:SALTY_PANEL_STATE_CMD) 3 == if{
 						0 (&gt;L:SALTY_PANEL_STATE_CMD)
+						0 (&gt;L:SALTY_WHEEL_CHOCKS)
 						1 (&gt;K:MASTER_BATTERY_ON)
-						2 (&gt;K:MASTER_BATTERY_ON)
 						1 (&gt;L:XMLVAR_Battery_Switch_State)
 						6 (A:1:BUS CONNECTION ON:7, Bool) 0 == if{ 6 7 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
 						12 (A:1:BUS CONNECTION ON:13, Bool) 0 == if{ 12 13 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
-						2 (A:1:BUS CONNECTION ON:1, Bool) 0 == if{ 2 1 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
-						3 (A:1:BUS CONNECTION ON:1, Bool) 0 == if{ 3 1 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
-						4 (A:1:BUS CONNECTION ON:1, Bool) 0 == if{ 4 1 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
-						5 (A:1:BUS CONNECTION ON:1, Bool) 0 == if{ 5 1 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
 						1 (&gt;L:XMLVAR_StandbyPower_Selector)
 						1 (&gt;K:AVIONICS_MASTER_SET)
+						(A:CIRCUIT SWITCH ON:21, Bool) 0 == if{ 21 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
+						(A:CIRCUIT SWITCH ON:22, Bool) 0 == if{ 22 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
+						(A:CIRCUIT SWITCH ON:23, Bool) 0 == if{ 23 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
+						(A:CIRCUIT SWITCH ON:24, Bool) 0 == if{ 24 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
+						(A:CIRCUIT SWITCH ON:25, Bool) 0 == if{ 25 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
+						(A:CIRCUIT SWITCH ON:26, Bool) 0 == if{ 26 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
+						(A:CIRCUIT SWITCH ON:27, Bool) 0 == if{ 27 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
+						(A:CIRCUIT SWITCH ON:28, Bool) 0 == if{ 28 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
+						(A:CIRCUIT SWITCH ON:29, Bool) 0 == if{ 29 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
+						(A:CIRCUIT SWITCH ON:118, Bool) 0 == if{ 118 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
 						85 25 (&gt;K:2:LIGHT_POTENTIOMETER_SET)
 						85 26 (&gt;K:2:LIGHT_POTENTIOMETER_SET)
 						85 27 (&gt;K:2:LIGHT_POTENTIOMETER_SET)
@@ -383,22 +415,20 @@
 						85 29 (&gt;K:2:LIGHT_POTENTIOMETER_SET)
 						85 30 (&gt;K:2:LIGHT_POTENTIOMETER_SET)
 						90 50 (&gt;K:2:LIGHT_POTENTIOMETER_SET)
-						2 (&gt;L:XMLVAR_APU_StarterKnob_Pos)
-						(&gt;K:APU_STARTER)
-						1 1 (&gt;K:2:APU_GENERATOR_SWITCH_SET)
-						1 2 (&gt;K:2:APU_GENERATOR_SWITCH_SET)
 						1 1 (&gt;K:2:SET_EXTERNAL_POWER)
 						1 2 (&gt;K:2:SET_EXTERNAL_POWER)
-						(A:GENERAL ENG GENERATOR SWITCH:1, Bool) ! if{ (&gt;K:TOGGLE_ALTERNATOR1) }
-						(A:GENERAL ENG GENERATOR SWITCH:2, Bool) ! if{ (&gt;K:TOGGLE_ALTERNATOR2) }
-						(A:GENERAL ENG GENERATOR SWITCH:3, Bool) ! if{ (&gt;K:TOGGLE_ALTERNATOR3) }
-						(A:GENERAL ENG GENERATOR SWITCH:4, Bool) ! if{ (&gt;K:TOGGLE_ALTERNATOR4) }
+						2 (&gt;L:XMLVAR_APU_StarterKnob_Pos)
+						(&gt;K:APU_STARTER)
+						(A:APU GENERATOR SWITCH:1, Bool) 0 == if{ 1 1 (&gt;K:2:APU_GENERATOR_SWITCH_SET) }
+						(A:APU GENERATOR SWITCH:2, Bool) 0 == if{ 2 1 (&gt;K:2:APU_GENERATOR_SWITCH_SET) }
+						1 (&gt;L:ELECTRICAL_APU_Bleed)
 						2 (&gt;L:B748_IRS_Knob_State:1)
 						2 (&gt;L:B748_IRS_Knob_State:2)
 						2 (&gt;L:B748_IRS_Knob_State:3)
 						(&gt;H:WT_AUTO_SET_IRS_POS)
 						(&gt;K:YAW_DAMPER_ON)
-						0 (&gt;L:XMLVAR_ELECTRICAL_EmerLights_Cover_Opened)
+						1 (&gt;L:WT_748_Yaw_Damper:1)
+						1 (&gt;L:WT_748_Yaw_Damper:2)
 						1 (&gt;L:XMLVAR_EMER_LIGHTS_ARMED)
 						1 (&gt;L:WT_748_BLEED_ON:1)
 						1 (&gt;L:WT_748_BLEED_ON:2)
@@ -407,21 +437,14 @@
 						1 (&gt;L:WT_748_PACK_ON:1)
 						1 (&gt;L:WT_748_PACK_ON:2)
 						1 (&gt;L:WT_748_PACK_ON:3)
+						1 (&gt;K:NAV_LIGHTS_SET)
+						1 (&gt;K:LOGO_LIGHTS_SET)
+						1 (&gt;K:BEACON_LIGHTS_SET)
+						1 (&gt;K:STROBES_SET)
 						1 (&gt;L:XMLVAR_HYDRAULICS_DEMAND_1)
 						1 (&gt;L:XMLVAR_HYDRAULICS_DEMAND_2)
 						1 (&gt;L:XMLVAR_HYDRAULICS_DEMAND_3)
 						1 (&gt;L:XMLVAR_HYDRAULICS_DEMAND_4)
-						1 (&gt;K:FUELSYSTEM_VALVE_OPEN)
-						4 (&gt;K:FUELSYSTEM_VALVE_OPEN)
-						5 (&gt;K:FUELSYSTEM_VALVE_OPEN)
-						6 (&gt;K:FUELSYSTEM_VALVE_OPEN)
-						7 (&gt;K:FUELSYSTEM_VALVE_OPEN)
-						8 (&gt;K:FUELSYSTEM_VALVE_OPEN)
-						9 (&gt;K:FUELSYSTEM_VALVE_OPEN)
-						14 (&gt;K:FUELSYSTEM_VALVE_OPEN)
-						15 (&gt;K:FUELSYSTEM_VALVE_OPEN)
-						16 (&gt;K:FUELSYSTEM_VALVE_OPEN)
-						17 (&gt;K:FUELSYSTEM_VALVE_OPEN)
 						1 (&gt;K:FUELSYSTEM_PUMP_ON)
 						2 (&gt;K:FUELSYSTEM_PUMP_ON)
 						3 (&gt;K:FUELSYSTEM_PUMP_ON)
@@ -441,15 +464,48 @@
 						1 (&gt;L:WT_748_FUEL_PUMP_2_AFT_ON)
 						1 (&gt;L:WT_748_FUEL_PUMP_3_AFT_ON)
 						(&gt;K:MIXTURE_RICH)
-						(&gt;K:MIXTURE1_RICH)
-						(&gt;K:MIXTURE2_RICH)
-						(&gt;K:MIXTURE3_RICH)
-						(&gt;K:MIXTURE4_RICH)
-						1 (&gt;K:NAV_LIGHTS_SET)
-						1 (&gt;K:LOGO_LIGHTS_SET)
-						1 (&gt;K:BEACON_LIGHTS_SET)
-						1 (&gt;K:STROBES_SET)
+						16384 (&gt;K:MIXTURE1_SET)
+						16384 (&gt;K:MIXTURE2_SET)
+						16384 (&gt;K:MIXTURE3_SET)
+						16384 (&gt;K:MIXTURE4_SET)
+						5 (&gt;K:FUELSYSTEM_VALVE_OPEN)
+						6 (&gt;K:FUELSYSTEM_VALVE_OPEN)
+						7 (&gt;K:FUELSYSTEM_VALVE_OPEN)
+						8 (&gt;K:FUELSYSTEM_VALVE_OPEN)
+						(A:GENERAL ENG GENERATOR SWITCH:1, Bool) 0 == if{ (&gt;K:TOGGLE_ALTERNATOR1) }
+						(A:GENERAL ENG GENERATOR SWITCH:2, Bool) 0 == if{ (&gt;K:TOGGLE_ALTERNATOR2) }
+						(A:GENERAL ENG GENERATOR SWITCH:3, Bool) 0 == if{ (&gt;K:TOGGLE_ALTERNATOR3) }
+						(A:GENERAL ENG GENERATOR SWITCH:4, Bool) 0 == if{ (&gt;K:TOGGLE_ALTERNATOR4) }
+						1 (&gt;L:SALTY_AIR_START_UNIT)
+						100 (&gt;L:SALTY_TAKEOFF_ASSIST)
 						(&gt;K:ENGINE_AUTO_START)
+					}
+					(L:SALTY_TAKEOFF_ASSIST) 0 &gt; if{
+						(L:SALTY_TAKEOFF_ASSIST) 1 - (&gt;L:SALTY_TAKEOFF_ASSIST)
+						5 (&gt;K:FUELSYSTEM_VALVE_OPEN)
+						6 (&gt;K:FUELSYSTEM_VALVE_OPEN)
+						7 (&gt;K:FUELSYSTEM_VALVE_OPEN)
+						8 (&gt;K:FUELSYSTEM_VALVE_OPEN)
+						16384 (&gt;K:MIXTURE1_SET)
+						16384 (&gt;K:MIXTURE2_SET)
+						16384 (&gt;K:MIXTURE3_SET)
+						16384 (&gt;K:MIXTURE4_SET)
+						(A:GENERAL ENG COMBUSTION:1, Bool) 0 == if{ 1 (&gt;K:STARTER1_SET) }
+						(A:GENERAL ENG COMBUSTION:2, Bool) 0 == if{ 1 (&gt;K:STARTER2_SET) }
+						(A:GENERAL ENG COMBUSTION:3, Bool) 0 == if{ 1 (&gt;K:STARTER3_SET) }
+						(A:GENERAL ENG COMBUSTION:4, Bool) 0 == if{ 1 (&gt;K:STARTER4_SET) }
+						(A:GENERAL ENG COMBUSTION:1, Bool) (A:GENERAL ENG COMBUSTION:2, Bool) and (A:GENERAL ENG COMBUSTION:3, Bool) and (A:GENERAL ENG COMBUSTION:4, Bool) and if{
+							(A:GENERAL ENG GENERATOR SWITCH:1, Bool) 0 == if{ (&gt;K:TOGGLE_ALTERNATOR1) }
+							(A:GENERAL ENG GENERATOR SWITCH:2, Bool) 0 == if{ (&gt;K:TOGGLE_ALTERNATOR2) }
+							(A:GENERAL ENG GENERATOR SWITCH:3, Bool) 0 == if{ (&gt;K:TOGGLE_ALTERNATOR3) }
+							(A:GENERAL ENG GENERATOR SWITCH:4, Bool) 0 == if{ (&gt;K:TOGGLE_ALTERNATOR4) }
+							0 1 (&gt;K:2:SET_EXTERNAL_POWER)
+							0 2 (&gt;K:2:SET_EXTERNAL_POWER)
+							0 (&gt;L:EXT_PWR_COMMANDED:1)
+							0 (&gt;L:EXT_PWR_COMMANDED:2)
+							0 (&gt;L:SALTY_AIR_START_UNIT)
+							0 (&gt;L:SALTY_TAKEOFF_ASSIST)
+						}
 					}
 				</UPDATE_CODE>
 			</UseTemplate>

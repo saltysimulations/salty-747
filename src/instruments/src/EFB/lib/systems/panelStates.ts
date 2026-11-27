@@ -1,29 +1,76 @@
 import { SaltyDataStore } from "@shared/persistence";
+import { acLogger } from "./logger";
 import { PanelStatePreset, SavedPanelState } from "./types";
 
 const SAVED_STATE_KEY = "PANEL_STATE_LAST";
+const DISPLAY_POTS = [25, 26, 27, 28, 29, 30, 50];
+const DISPLAY_CIRCUITS = [21, 22, 23, 24, 25, 26, 27, 28, 29, 118];
 
-function triggerKey(name: string, val0: number, val1 = 0, val2 = 0): void {
+export interface PresetVerificationReport {
+    ok: boolean;
+    preset: PanelStatePreset;
+    message: string;
+    issues: string[];
+}
+
+declare const RegisterViewListener: ((name: string, callback: () => void) => void) | undefined;
+
+let keyListenerInitialized = false;
+let verifyTimerIds: number[] = [];
+
+function clearVerifyTimers(): void {
+    verifyTimerIds.forEach((id) => window.clearTimeout(id));
+    verifyTimerIds = [];
+}
+
+function ensureKeyListener(): void {
+    if (keyListenerInitialized) return;
+    try {
+        if (typeof RegisterViewListener === "function") {
+            RegisterViewListener("JS_LISTENER_KEYEVENT", () => {});
+            keyListenerInitialized = true;
+        }
+    } catch (err) {
+        acLogger.warn("KEY_EVT", `Failed to initialize JS_LISTENER_KEYEVENT: ${err instanceof Error ? err.message : String(err)}`);
+    }
+}
+
+/**
+ * Triggers an MSFS key event via Coherent with explicit bypass control.
+ * bypass=true targets native K-events directly; bypass=false routes through XML InputEvent bindings.
+ */
+function triggerKey(name: string, bypass: boolean, val0: number, val1 = 0, val2 = 0): void {
+    ensureKeyListener();
     try {
         if (typeof Coherent !== "undefined" && typeof Coherent.call === "function") {
-            Coherent.call("TRIGGER_KEY_EVENT", name, false, val0, val1, val2);
+            Coherent.call("TRIGGER_KEY_EVENT", name, bypass, val0, val1, val2);
             return;
         }
-    } catch {
-        // Fallback to SimVar K: event
+    } catch (err) {
+        acLogger.warn("KEY_EVT", `Coherent.call(${name}) failed, using SimVar fallback: ${err instanceof Error ? err.message : String(err)}`);
     }
     SimVar.SetSimVarValue(`K:${name}`, "Number", val0);
 }
 
 function setMasterBattery(on: boolean): void {
+    // Route through WT_B748_Battery_Switch_Template InputEvent bindings first so buses 6<->7 and 12<->13 sync cleanly.
+    triggerKey(on ? "MASTER_BATTERY_ON" : "MASTER_BATTERY_OFF", false, 1, 0, 0);
+    triggerKey("MASTER_BATTERY_SET", false, on ? 1 : 0, 1, 0);
     SimVar.SetSimVarValue("L:XMLVAR_Battery_Switch_State", "Number", on ? 1 : 0);
-    SimVar.SetSimVarValue("K:MASTER_BATTERY_ON", "Number", 1);
-    SimVar.SetSimVarValue("K:MASTER_BATTERY_ON", "Number", 2);
+}
+
+function ensureDisplayCircuitsEnabled(): void {
+    DISPLAY_CIRCUITS.forEach((idx) => {
+        if (SimVar.GetSimVarValue(`CIRCUIT SWITCH ON:${idx}`, "Bool") === 0) {
+            triggerKey("ELECTRICAL_CIRCUIT_TOGGLE", true, idx, 0, 0);
+        }
+    });
 }
 
 function setScreenBrightness(pct: number): void {
-    [25, 26, 27, 28, 29, 30, 50].forEach((pot) => {
-        triggerKey("LIGHT_POTENTIOMETER_SET", pct, pot);
+    DISPLAY_POTS.forEach((pot) => {
+        // LIGHT_POTENTIOMETER_SET takes p1=potIndex, p2=percentage
+        triggerKey("LIGHT_POTENTIOMETER_SET", true, pot, pct, 0);
     });
 }
 
@@ -36,8 +83,9 @@ function ensureGeneratorsOn(): void {
 }
 
 function setExternalPower(on: boolean): void {
-    triggerKey("SET_EXTERNAL_POWER", on ? 1 : 0, 1);
-    triggerKey("SET_EXTERNAL_POWER", on ? 1 : 0, 2);
+    // SET_EXTERNAL_POWER takes p1=extIndex (1|2), p2=onOff (1|0)
+    triggerKey("SET_EXTERNAL_POWER", true, 1, on ? 1 : 0, 0);
+    triggerKey("SET_EXTERNAL_POWER", true, 2, on ? 1 : 0, 0);
     SimVar.SetSimVarValue("L:EXT_PWR_COMMANDED:1", "Bool", on ? 1 : 0);
     SimVar.SetSimVarValue("L:EXT_PWR_COMMANDED:2", "Bool", on ? 1 : 0);
 }
@@ -45,7 +93,8 @@ function setExternalPower(on: boolean): void {
 function setApuGenerator(index: 1 | 2, on: boolean): void {
     const cur = SimVar.GetSimVarValue(`APU GENERATOR SWITCH:${index}`, "Bool") === 1;
     if (cur !== on) {
-        triggerKey("APU_GENERATOR_SWITCH_SET", on ? 1 : 0, index);
+        // APU_GENERATOR_SWITCH_SET takes p1=onOff (1|0), p2=apuIndex (1|2)
+        triggerKey("APU_GENERATOR_SWITCH_SET", true, on ? 1 : 0, index, 0);
     }
 }
 
@@ -74,6 +123,192 @@ function setParkingBrake(set: boolean): void {
     if (cur !== set) {
         SimVar.SetSimVarValue("K:PARKING_BRAKES", "Number", 1);
     }
+}
+
+function collectPowerAndEngineDiagnostics() {
+    const xmlCmdPending = SimVar.GetSimVarValue("L:SALTY_PANEL_STATE_CMD", "Number");
+    const battSwitch = SimVar.GetSimVarValue("L:XMLVAR_Battery_Switch_State", "Number");
+    const stbyMode = SimVar.GetSimVarValue("L:XMLVAR_StandbyPower_Selector", "Number");
+    const mainBusVolts = SimVar.GetSimVarValue("ELECTRICAL MAIN BUS VOLTAGE", "volts");
+    const ext1 = SimVar.GetSimVarValue("EXTERNAL POWER ON:1", "Bool") === 1;
+    const ext2 = SimVar.GetSimVarValue("EXTERNAL POWER ON:2", "Bool") === 1;
+    const pfd1 = SimVar.GetSimVarValue("CIRCUIT ON:21", "Bool") === 1;
+    const mfd1 = SimVar.GetSimVarValue("CIRCUIT ON:23", "Bool") === 1;
+    const eicas1 = SimVar.GetSimVarValue("CIRCUIT ON:25", "Bool") === 1;
+    const avionics = SimVar.GetSimVarValue("CIRCUIT ON:118", "Bool") === 1;
+    const pot25 = SimVar.GetSimVarValue("LIGHT POTENTIOMETER:25", "percent");
+    const ductPsi = SimVar.GetSimVarValue("L:SALTY_BLEED_DUCT_PSI", "psi");
+    const valves = [5, 6, 7, 8].map((v) => SimVar.GetSimVarValue(`FUELSYSTEM VALVE SWITCH:${v}`, "Bool") === 1);
+    const comb = [1, 2, 3, 4].map((e) => SimVar.GetSimVarValue(`ENG COMBUSTION:${e}`, "Bool") === 1);
+
+    return {
+        xmlCmdPending,
+        battSwitch,
+        stbyMode,
+        mainBusVolts,
+        ext1,
+        ext2,
+        pfd1,
+        mfd1,
+        eicas1,
+        avionics,
+        pot25,
+        ductPsi,
+        valves,
+        comb,
+    };
+}
+
+function recoverDisplayPower(targetBrightness: number): void {
+    setMasterBattery(true);
+    SimVar.SetSimVarValue("L:XMLVAR_StandbyPower_Selector", "Number", 1);
+    SimVar.SetSimVarValue("K:AVIONICS_MASTER_SET", "Number", 1);
+    ensureDisplayCircuitsEnabled();
+    triggerKey("ELECTRICAL_EXECUTE_PROCEDURE", true, 8, 0, 0);
+    triggerKey("ELECTRICAL_EXECUTE_PROCEDURE", true, 9, 0, 0);
+    setScreenBrightness(targetBrightness);
+}
+
+function schedulePresetVerification(
+    preset: PanelStatePreset,
+    onVerified?: (report: PresetVerificationReport) => void
+): void {
+    clearVerifyTimers();
+
+    const firstTimer = window.setTimeout(() => {
+        const d = collectPowerAndEngineDiagnostics();
+        const issues: string[] = [];
+
+        if (d.xmlCmdPending !== 0) {
+            const msg = `XML panel-state handler did not consume L:SALTY_PANEL_STATE_CMD=${d.xmlCmdPending} (verify 747_8I_INTERIOR.xml loaded cleanly).`;
+            issues.push(msg);
+            acLogger.error("STATE_XML", msg);
+        }
+
+        if (preset === "COLD_AND_DARK") {
+            if (d.battSwitch !== 0) issues.push(`Battery switch stayed ON (${d.battSwitch}).`);
+            if (d.ext1 || d.ext2) issues.push(`External power stayed connected (${d.ext1 ? "1" : ""}${d.ext2 ? "2" : ""}).`);
+            if (d.comb.some(Boolean)) issues.push("One or more engines still running.");
+            if (issues.length > 0) {
+                acLogger.warn("STATE_CD", `Cold & Dark incomplete: ${issues.join(" ")}`);
+                onVerified?.({ ok: false, preset, message: "Cold & Dark partial", issues });
+            } else {
+                acLogger.info("STATE_CD", `Verified Cold & Dark (Bus=${d.mainBusVolts.toFixed(1)}V, BattSw=0).`);
+                onVerified?.({ ok: true, preset, message: "Verified: Cold & Dark active (all systems shut down).", issues: [] });
+            }
+            return;
+        }
+
+        if (preset === "TURNAROUND" || preset === "LAST_SAVED") {
+            const displaysOk = d.pfd1 && d.mfd1 && d.eicas1 && d.mainBusVolts >= 18;
+            if (!displaysOk) {
+                acLogger.warn(
+                    "STATE_PWR",
+                    `${preset} displays unpowered at +0.9s (Bus=${d.mainBusVolts.toFixed(1)}V Batt=${d.battSwitch} Ext=${d.ext1}/${d.ext2} PFD1=${d.pfd1} MFD1=${d.mfd1} EICAS1=${d.eicas1} Avionics=${d.avionics} Pot25=${d.pot25.toFixed(0)}%) — running standby bus recovery.`
+                );
+                if (preset === "TURNAROUND") {
+                    recoverDisplayPower(80);
+                    setExternalPower(true);
+                }
+                const recheck = window.setTimeout(() => {
+                    const d2 = collectPowerAndEngineDiagnostics();
+                    const recIssues: string[] = [];
+                    if (d2.mainBusVolts < 18) recIssues.push(`Main bus voltage low (${d2.mainBusVolts.toFixed(1)}V).`);
+                    if (!d2.pfd1 || !d2.mfd1 || !d2.eicas1) {
+                        recIssues.push(`Display circuits off (PFD1=${d2.pfd1 ? 1 : 0}, MFD1=${d2.mfd1 ? 1 : 0}, EICAS1=${d2.eicas1 ? 1 : 0}, Avionics=${d2.avionics ? 1 : 0}).`);
+                    }
+                    if (recIssues.length > 0) {
+                        acLogger.error("STATE_FAIL", `${preset} display power failed after recovery: ${recIssues.join(" ")}`);
+                        onVerified?.({ ok: false, preset, message: `${preset} failed to power displays`, issues: recIssues });
+                    } else {
+                        acLogger.info("STATE", `${preset} recovered: Bus=${d2.mainBusVolts.toFixed(1)}V, displays ON.`);
+                        onVerified?.({ ok: true, preset, message: `Verified: ${preset} active (Bus ${d2.mainBusVolts.toFixed(1)}V, Displays ON).`, issues: [] });
+                    }
+                }, 1400);
+                verifyTimerIds.push(recheck);
+            } else {
+                const msg = `${preset} verified: Bus=${d.mainBusVolts.toFixed(1)}V, PFD1/MFD1/EICAS1 ON, Ext=${d.ext1}/${d.ext2}.`;
+                acLogger.info("STATE", msg);
+                onVerified?.({ ok: true, preset, message: `Verified: ${preset} active (Bus ${d.mainBusVolts.toFixed(1)}V, Displays ON).`, issues: [] });
+            }
+            return;
+        }
+
+        if (preset === "READY_FOR_TAKEOFF") {
+            if (!d.pfd1 || !d.mfd1 || !d.eicas1 || d.mainBusVolts < 18) {
+                acLogger.warn(
+                    "STATE_PWR",
+                    `READY_FOR_TAKEOFF displays low at +0.9s (Bus=${d.mainBusVolts.toFixed(1)}V PFD1=${d.pfd1} MFD1=${d.mfd1} EICAS1=${d.eicas1}) — applying bus recovery.`
+                );
+                recoverDisplayPower(85);
+            }
+
+            // Re-nudge any closed engine fuel valves or non-combusting engines at +0.9s
+            d.valves.forEach((open, idx) => {
+                if (!open) SimVar.SetSimVarValue("K:FUELSYSTEM_VALVE_OPEN", "Number", idx + 5);
+            });
+            d.comb.forEach((running, idx) => {
+                if (!running) {
+                    SimVar.SetSimVarValue(`K:MIXTURE${idx + 1}_RICH`, "Number", 1);
+                    SimVar.SetSimVarValue(`K:STARTER${idx + 1}_SET`, "Number", 1);
+                }
+            });
+
+            const secondTimer = window.setTimeout(() => {
+                const d2 = collectPowerAndEngineDiagnostics();
+                const engCount = d2.comb.filter(Boolean).length;
+                const finalIssues: string[] = [];
+
+                if (d2.xmlCmdPending !== 0) {
+                    finalIssues.push(`XML handler stalled (SALTY_PANEL_STATE_CMD=${d2.xmlCmdPending}).`);
+                }
+                if (d2.mainBusVolts < 18) {
+                    finalIssues.push(`Main bus voltage low (${d2.mainBusVolts.toFixed(1)}V).`);
+                }
+                if (!d2.pfd1 || !d2.mfd1 || !d2.eicas1 || !d2.avionics) {
+                    finalIssues.push(`Display circuits off (PFD1=${d2.pfd1 ? 1 : 0}, MFD1=${d2.mfd1 ? 1 : 0}, EICAS1=${d2.eicas1 ? 1 : 0}, Avionics=${d2.avionics ? 1 : 0}).`);
+                }
+                if (d2.pot25 < 10) {
+                    finalIssues.push(`Display brightness pot 25 is ${d2.pot25.toFixed(0)}%.`);
+                }
+                if (engCount < 4) {
+                    const closedValves = d2.valves
+                        .map((v, i) => (v ? null : `ENG${i + 1}`))
+                        .filter(Boolean)
+                        .join(",");
+                    const offEngs = d2.comb
+                        .map((c, i) => (c ? null : `${i + 1}`))
+                        .filter(Boolean)
+                        .join(",");
+                    finalIssues.push(
+                        `Engines ${engCount}/4 running (off: ${offEngs}; Bleed=${d2.ductPsi.toFixed(0)} PSI${closedValves ? `; closed fuel valves: ${closedValves}` : ""}).`
+                    );
+                }
+
+                if (finalIssues.length > 0) {
+                    acLogger.error("STATE_FAIL", `READY_FOR_TAKEOFF check at +4.0s failed: ${finalIssues.join(" ")}`);
+                    onVerified?.({
+                        ok: false,
+                        preset,
+                        message: "Ready for Takeoff reported issues",
+                        issues: finalIssues,
+                    });
+                } else {
+                    const okMsg = `READY_FOR_TAKEOFF verified: Bus=${d2.mainBusVolts.toFixed(1)}V, Displays ON (Pot=${d2.pot25.toFixed(0)}%), Engines 4/4 running.`;
+                    acLogger.info("STATE", okMsg);
+                    onVerified?.({
+                        ok: true,
+                        preset,
+                        message: `Verified: Ready for Takeoff active (Bus ${d2.mainBusVolts.toFixed(1)}V, Displays ON, Engines 4/4).`,
+                        issues: [],
+                    });
+                }
+            }, 3100);
+            verifyTimerIds.push(secondTimer);
+        }
+    }, 900);
+
+    verifyTimerIds.push(firstTimer);
 }
 
 export function captureCurrentPanelState(): SavedPanelState {
@@ -137,7 +372,8 @@ export function loadSavedPanelStateFromStore(): SavedPanelState | null {
     if (!raw) return null;
     try {
         return JSON.parse(raw) as SavedPanelState;
-    } catch {
+    } catch (err) {
+        acLogger.error("STATE_IO", `Corrupt saved panel state JSON: ${err instanceof Error ? err.message : String(err)}`);
         return null;
     }
 }
@@ -145,6 +381,11 @@ export function loadSavedPanelStateFromStore(): SavedPanelState | null {
 export function applySavedPanelState(s: SavedPanelState): void {
     setMasterBattery(Boolean(s.battery));
     SimVar.SetSimVarValue("L:XMLVAR_StandbyPower_Selector", "Number", s.standbyPower ?? 0);
+    if (s.battery) {
+        SimVar.SetSimVarValue("K:AVIONICS_MASTER_SET", "Number", 1);
+        ensureDisplayCircuitsEnabled();
+        setScreenBrightness(80);
+    }
     setExternalPower(Boolean(s.extPower1 || s.extPower2));
     SimVar.SetSimVarValue("L:EXT_PWR_COMMANDED:1", "Bool", s.extPower1 ? 1 : 0);
     SimVar.SetSimVarValue("L:EXT_PWR_COMMANDED:2", "Bool", s.extPower2 ? 1 : 0);
@@ -189,21 +430,35 @@ export function applySavedPanelState(s: SavedPanelState): void {
     });
 }
 
-export function applyPanelPreset(preset: PanelStatePreset): void {
+export function applyPanelPreset(
+    preset: PanelStatePreset,
+    onVerified?: (report: PresetVerificationReport) => void
+): void {
+    acLogger.info("STATE", `Requested panel state preset: ${preset}`);
+
     if (preset === "LAST_SAVED") {
         const saved = loadSavedPanelStateFromStore();
-        if (saved) applySavedPanelState(saved);
+        if (!saved) {
+            const msg = "No saved panel state found in persistence store.";
+            acLogger.warn("STATE_IO", msg);
+            onVerified?.({ ok: false, preset, message: msg, issues: [msg] });
+            return;
+        }
+        applySavedPanelState(saved);
+        schedulePresetVerification(preset, onVerified);
         return;
     }
 
     if (preset === "COLD_AND_DARK") {
-        // Trigger native RPN ModelBehavior B: commands in 747_8I_INTERIOR.xml
+        // Trigger native RPN ModelBehavior K:/L: handler in 747_8I_INTERIOR.xml
         SimVar.SetSimVarValue("L:SALTY_PANEL_STATE_CMD", "Number", 1);
-        // Immediate JS K:/L: enforcement
+        SimVar.SetSimVarValue("L:SALTY_TAKEOFF_ASSIST", "Number", 0);
+        SimVar.SetSimVarValue("L:SALTY_AIR_START_UNIT", "Bool", 0);
         setEngineFuelValves(false);
         setAllFuelPumps(false);
         SimVar.SetSimVarValue("K:ENGINE_AUTO_SHUTDOWN", "Number", 1);
         for (let i = 1; i <= 4; i++) {
+            SimVar.SetSimVarValue(`K:MIXTURE${i}_SET`, "Number", 0);
             SimVar.SetSimVarValue(`L:WT_748_BLEED_ON:${i}`, "Bool", 0);
             SimVar.SetSimVarValue(`L:XMLVAR_HYDRAULICS_DEMAND_${i}`, "Number", 0);
         }
@@ -220,31 +475,37 @@ export function applyPanelPreset(preset: PanelStatePreset): void {
         SimVar.SetSimVarValue("K:NAV_LIGHTS_SET", "Number", 0);
         SimVar.SetSimVarValue("K:BEACON_LIGHTS_SET", "Number", 0);
         SimVar.SetSimVarValue("K:LOGO_LIGHTS_SET", "Number", 0);
+        SimVar.SetSimVarValue("K:STROBES_SET", "Number", 0);
         SimVar.SetSimVarValue("L:WT_SEAT_BELTS_MODE", "Number", 0);
         SimVar.SetSimVarValue("L:WT_748_Yaw_Damper:1", "Bool", 0);
         SimVar.SetSimVarValue("L:WT_748_Yaw_Damper:2", "Bool", 0);
         SimVar.SetSimVarValue("K:YAW_DAMPER_OFF", "Number", 1);
         SimVar.SetSimVarValue("L:XMLVAR_EMER_LIGHTS_ARMED", "Number", 0);
         SimVar.SetSimVarValue("L:XMLVAR_StandbyPower_Selector", "Number", 0);
+        SimVar.SetSimVarValue("K:AVIONICS_MASTER_SET", "Number", 0);
         setMasterBattery(false);
         SimVar.SetSimVarValue("L:SALTY_WHEEL_CHOCKS", "Bool", 1);
         setParkingBrake(true);
+        schedulePresetVerification(preset, onVerified);
         return;
     }
 
     if (preset === "TURNAROUND") {
-        // Trigger native RPN ModelBehavior update in 747_8I_INTERIOR.xml (handles B-bus connections)
+        // Trigger native RPN ModelBehavior update in 747_8I_INTERIOR.xml (connects buses + circuits)
         SimVar.SetSimVarValue("L:SALTY_PANEL_STATE_CMD", "Number", 2);
+        SimVar.SetSimVarValue("L:SALTY_TAKEOFF_ASSIST", "Number", 0);
         setEngineFuelValves(false);
         setMasterBattery(true);
         SimVar.SetSimVarValue("L:XMLVAR_StandbyPower_Selector", "Number", 1);
         SimVar.SetSimVarValue("K:AVIONICS_MASTER_SET", "Number", 1);
+        ensureDisplayCircuitsEnabled();
         setExternalPower(true);
         setScreenBrightness(80);
         SimVar.SetSimVarValue("L:XMLVAR_EMER_LIGHTS_ARMED", "Number", 1);
         for (let i = 1; i <= 4; i++) {
             SimVar.SetSimVarValue(`L:WT_748_BLEED_ON:${i}`, "Bool", 1);
-            SimVar.SetSimVarValue(`L:XMLVAR_HYDRAULICS_DEMAND_${i}`, "Number", i === 4 ? 3 : 0);
+            // Demand pump 4 set to 2 (ON) in 3-state selector (0=OFF, 1=AUTO, 2=ON)
+            SimVar.SetSimVarValue(`L:XMLVAR_HYDRAULICS_DEMAND_${i}`, "Number", i === 4 ? 2 : 0);
         }
         for (let p = 1; p <= 3; p++) {
             SimVar.SetSimVarValue(`L:B748_IRS_Knob_State:${p}`, "Number", 2);
@@ -260,24 +521,26 @@ export function applyPanelPreset(preset: PanelStatePreset): void {
         SimVar.SetSimVarValue("L:WT_SEAT_BELTS_MODE", "Number", 1);
         SimVar.SetSimVarValue("L:SALTY_WHEEL_CHOCKS", "Bool", 1);
         setParkingBrake(true);
+        schedulePresetVerification(preset, onVerified);
         return;
     }
 
     if (preset === "READY_FOR_TAKEOFF") {
-        // Trigger native RPN ModelBehavior update in 747_8I_INTERIOR.xml (connects buses + autostart)
+        // Trigger native RPN ModelBehavior update in 747_8I_INTERIOR.xml (buses + circuits + bleed-air crank assist)
         SimVar.SetSimVarValue("L:SALTY_PANEL_STATE_CMD", "Number", 3);
-        // Immediate JS K:/L: configuration
         SimVar.SetSimVarValue("L:SALTY_WHEEL_CHOCKS", "Bool", 0);
-        SimVar.SetSimVarValue("L:SALTY_AIR_START_UNIT", "Bool", 0);
+        SimVar.SetSimVarValue("L:SALTY_AIR_START_UNIT", "Bool", 1);
         setMasterBattery(true);
         SimVar.SetSimVarValue("L:XMLVAR_StandbyPower_Selector", "Number", 1);
         SimVar.SetSimVarValue("K:AVIONICS_MASTER_SET", "Number", 1);
+        ensureDisplayCircuitsEnabled();
         setScreenBrightness(85);
         setExternalPower(true);
         SimVar.SetSimVarValue("L:XMLVAR_APU_StarterKnob_Pos", "Number", 2);
         SimVar.SetSimVarValue("K:APU_STARTER", "Number", 1);
         setApuGenerator(1, true);
         setApuGenerator(2, true);
+        SimVar.SetSimVarValue("L:ELECTRICAL_APU_Bleed", "Bool", 1);
         ensureGeneratorsOn();
         SimVar.SetSimVarValue("L:XMLVAR_EMER_LIGHTS_ARMED", "Number", 1);
         for (let p = 1; p <= 3; p++) {
@@ -296,7 +559,7 @@ export function applyPanelPreset(preset: PanelStatePreset): void {
         setEngineFuelValves(true);
         SimVar.SetSimVarValue("K:MIXTURE_RICH", "Number", 1);
         for (let i = 1; i <= 4; i++) {
-            SimVar.SetSimVarValue(`K:MIXTURE${i}_RICH`, "Number", 1);
+            SimVar.SetSimVarValue(`K:MIXTURE${i}_SET`, "Number", 16384);
         }
         SimVar.SetSimVarValue("K:NAV_LIGHTS_SET", "Number", 1);
         SimVar.SetSimVarValue("K:BEACON_LIGHTS_SET", "Number", 1);
@@ -305,10 +568,6 @@ export function applyPanelPreset(preset: PanelStatePreset): void {
         SimVar.SetSimVarValue("L:WT_SEAT_BELTS_MODE", "Number", 2);
         SimVar.SetSimVarValue("K:AUTOBRAKE_SET", "Number", 0); // RTO
         SimVar.SetSimVarValue("K:ENGINE_AUTO_START", "Number", 1);
-        window.setTimeout(() => {
-            setEngineFuelValves(true);
-            ensureGeneratorsOn();
-            SimVar.SetSimVarValue("K:ENGINE_AUTO_START", "Number", 1);
-        }, 600);
+        schedulePresetVerification(preset, onVerified);
     }
 }

@@ -30,8 +30,10 @@ const PRESETS: { id: PanelStatePreset; title: string; desc: string }[] = [
 ];
 
 export const PanelStates: FC = () => {
-    const { snapshot, loadPanelPreset, saveCurrentState, setAutoSaveEnabled } = useSystems();
+    const { snapshot, lastPresetStatus, loadPanelPreset, saveCurrentState, setAutoSaveEnabled } = useSystems();
     const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+    const bannerState = lastPresetStatus ?? (statusMsg ? { pending: false, ok: true, message: statusMsg, issues: [] as string[] } : null);
 
     return (
         <Container>
@@ -54,7 +56,19 @@ export const PanelStates: FC = () => {
                 </PrimaryButton>
             </Header>
 
-            {statusMsg && <StatusBanner>{statusMsg}</StatusBanner>}
+            {bannerState && (
+                <StatusBanner $ok={bannerState.ok} $pending={bannerState.pending}>
+                    <div>{bannerState.message}</div>
+                    {bannerState.issues.length > 0 && (
+                        <IssueList>
+                            {bannerState.issues.map((issue, idx) => (
+                                <li key={idx}>{issue}</li>
+                            ))}
+                            <li>See Systems → A/C Diagnostic Log Reference for full SimVar trace.</li>
+                        </IssueList>
+                    )}
+                </StatusBanner>
+            )}
 
             <ItemGroup style={{ marginBottom: 18 }}>
                 <Toggle
@@ -93,15 +107,24 @@ export const PanelStates: FC = () => {
     );
 };
 
-const StatusBanner = styled.div`
+const StatusBanner = styled.div<{ $ok?: boolean; $pending?: boolean }>`
     margin-bottom: 14px;
     padding: 10px 14px;
     border-radius: 8px;
-    background: rgba(34, 197, 94, 0.14);
-    border: 1px solid #22c55e;
-    color: #22c55e;
+    background: ${(p) =>
+        p.$pending ? "rgba(234, 179, 8, 0.14)" : p.$ok === false ? "rgba(239, 68, 68, 0.16)" : "rgba(34, 197, 94, 0.14)"};
+    border: 1px solid ${(p) => (p.$pending ? "#eab308" : p.$ok === false ? "#ef4444" : "#22c55e")};
+    color: ${(p) => (p.$pending ? "#facc15" : p.$ok === false ? "#fca5a5" : "#22c55e")};
     font-size: 14px;
     font-weight: 600;
+`;
+
+const IssueList = styled.ul`
+    margin: 6px 0 0 18px;
+    padding: 0;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.45;
 `;
 
 const Container = styled.div`
