@@ -16,11 +16,23 @@ function triggerKey(name: string, val0: number, val1 = 0, val2 = 0): void {
 }
 
 function setMasterBattery(on: boolean): void {
-    const cur = SimVar.GetSimVarValue("ELECTRICAL MASTER BATTERY:1", "Bool") === 1;
-    if (cur !== on) {
-        SimVar.SetSimVarValue("K:TOGGLE_MASTER_BATTERY", "Number", 1);
-    }
     SimVar.SetSimVarValue("L:XMLVAR_Battery_Switch_State", "Number", on ? 1 : 0);
+    SimVar.SetSimVarValue("K:MASTER_BATTERY_ON", "Number", 1);
+    SimVar.SetSimVarValue("K:MASTER_BATTERY_ON", "Number", 2);
+}
+
+function setScreenBrightness(pct: number): void {
+    [25, 26, 27, 28, 29, 30, 50].forEach((pot) => {
+        triggerKey("LIGHT_POTENTIOMETER_SET", pct, pot);
+    });
+}
+
+function ensureGeneratorsOn(): void {
+    for (let i = 1; i <= 4; i++) {
+        if (SimVar.GetSimVarValue(`GENERAL ENG GENERATOR SWITCH:${i}`, "Bool") !== 1) {
+            SimVar.SetSimVarValue(`K:TOGGLE_ALTERNATOR${i}`, "Number", 1);
+        }
+    }
 }
 
 function setExternalPower(on: boolean): void {
@@ -221,12 +233,14 @@ export function applyPanelPreset(preset: PanelStatePreset): void {
     }
 
     if (preset === "TURNAROUND") {
-        // Trigger native RPN ModelBehavior B: commands in 747_8I_INTERIOR.xml
+        // Trigger native RPN ModelBehavior update in 747_8I_INTERIOR.xml (handles B-bus connections)
         SimVar.SetSimVarValue("L:SALTY_PANEL_STATE_CMD", "Number", 2);
         setEngineFuelValves(false);
         setMasterBattery(true);
         SimVar.SetSimVarValue("L:XMLVAR_StandbyPower_Selector", "Number", 1);
+        SimVar.SetSimVarValue("K:AVIONICS_MASTER_SET", "Number", 1);
         setExternalPower(true);
+        setScreenBrightness(80);
         SimVar.SetSimVarValue("L:XMLVAR_EMER_LIGHTS_ARMED", "Number", 1);
         for (let i = 1; i <= 4; i++) {
             SimVar.SetSimVarValue(`L:WT_748_BLEED_ON:${i}`, "Bool", 1);
@@ -250,13 +264,21 @@ export function applyPanelPreset(preset: PanelStatePreset): void {
     }
 
     if (preset === "READY_FOR_TAKEOFF") {
-        // Trigger native RPN ModelBehavior B: commands in 747_8I_INTERIOR.xml (includes ON_AUTOSTART B: calls + ENGINE_AUTO_START)
+        // Trigger native RPN ModelBehavior update in 747_8I_INTERIOR.xml (connects buses + autostart)
         SimVar.SetSimVarValue("L:SALTY_PANEL_STATE_CMD", "Number", 3);
         // Immediate JS K:/L: configuration
         SimVar.SetSimVarValue("L:SALTY_WHEEL_CHOCKS", "Bool", 0);
         SimVar.SetSimVarValue("L:SALTY_AIR_START_UNIT", "Bool", 0);
         setMasterBattery(true);
         SimVar.SetSimVarValue("L:XMLVAR_StandbyPower_Selector", "Number", 1);
+        SimVar.SetSimVarValue("K:AVIONICS_MASTER_SET", "Number", 1);
+        setScreenBrightness(85);
+        setExternalPower(true);
+        SimVar.SetSimVarValue("L:XMLVAR_APU_StarterKnob_Pos", "Number", 2);
+        SimVar.SetSimVarValue("K:APU_STARTER", "Number", 1);
+        setApuGenerator(1, true);
+        setApuGenerator(2, true);
+        ensureGeneratorsOn();
         SimVar.SetSimVarValue("L:XMLVAR_EMER_LIGHTS_ARMED", "Number", 1);
         for (let p = 1; p <= 3; p++) {
             SimVar.SetSimVarValue(`L:B748_IRS_Knob_State:${p}`, "Number", 2);
@@ -273,11 +295,20 @@ export function applyPanelPreset(preset: PanelStatePreset): void {
         setAllFuelPumps(true);
         setEngineFuelValves(true);
         SimVar.SetSimVarValue("K:MIXTURE_RICH", "Number", 1);
+        for (let i = 1; i <= 4; i++) {
+            SimVar.SetSimVarValue(`K:MIXTURE${i}_RICH`, "Number", 1);
+        }
         SimVar.SetSimVarValue("K:NAV_LIGHTS_SET", "Number", 1);
         SimVar.SetSimVarValue("K:BEACON_LIGHTS_SET", "Number", 1);
         SimVar.SetSimVarValue("K:LOGO_LIGHTS_SET", "Number", 1);
+        SimVar.SetSimVarValue("K:STROBES_SET", "Number", 1);
         SimVar.SetSimVarValue("L:WT_SEAT_BELTS_MODE", "Number", 2);
         SimVar.SetSimVarValue("K:AUTOBRAKE_SET", "Number", 0); // RTO
         SimVar.SetSimVarValue("K:ENGINE_AUTO_START", "Number", 1);
+        window.setTimeout(() => {
+            setEngineFuelValves(true);
+            ensureGeneratorsOn();
+            SimVar.SetSimVarValue("K:ENGINE_AUTO_START", "Number", 1);
+        }, 600);
     }
 }
