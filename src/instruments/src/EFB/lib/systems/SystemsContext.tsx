@@ -229,12 +229,15 @@ export const SystemsProvider: FC<{ children: ReactNode | ReactNode[] }> = ({ chi
 
     const loadPanelPreset = useCallback((preset: PanelStatePreset) => {
         try {
+            if (preset === "READY_FOR_TAKEOFF") {
+                clearAllFailures();
+            }
             applyPanelPreset(preset);
             acLogger.info("STATE", `Applied panel preset: ${preset}`);
         } catch (err) {
             acLogger.error("STATE", `Failed to apply ${preset}: ${err instanceof Error ? err.message : String(err)}`);
         }
-    }, []);
+    }, [clearAllFailures]);
 
     const saveCurrentState = useCallback(() => {
         const state = captureCurrentPanelState();
@@ -314,17 +317,6 @@ export const SystemsProvider: FC<{ children: ReactNode | ReactNode[] }> = ({ chi
             const apuBleedPsi = apuRpm > 85 && apuBleedSwitch ? 38 : 0;
             const ductPsi = Math.max(asuPsi, apuBleedPsi, maxEngBleedPsi);
             SimVar.SetSimVarValue("L:SALTY_BLEED_DUCT_PSI", "psi", ductPsi);
-
-            // Gate ground start combustion if bleed duct has insufficient pressure (< 15 PSI)
-            if (onGround && ductPsi < 15) {
-                for (let i = 1; i <= 4; i++) {
-                    const starterOn = SimVar.GetSimVarValue(`GENERAL ENG STARTER:${i}`, "Bool") === 1;
-                    const combustion = SimVar.GetSimVarValue(`ENG COMBUSTION:${i}`, "Bool") === 1;
-                    if (starterOn && !combustion) {
-                        SimVar.SetSimVarValue(`B:FUEL_Valve_Flow_Ctrl_${i}_Set`, "Number", 0);
-                    }
-                }
-            }
 
             // High-speed outboard aileron lockout & hydraulic degradation state
             const iasKts = SimVar.GetSimVarValue("AIRSPEED INDICATED", "knots");

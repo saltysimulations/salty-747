@@ -217,8 +217,7 @@ export function applyFailureSideEffects(activeFailures: Set<FailureId>): void {
         // Enforce fuel cutoff if fire handle pulled or flameout active
         const combustion = SimVar.GetSimVarValue(`ENG COMBUSTION:${i}`, "Bool") === 1;
         if ((activeFailures.has(flameoutId) || fireHandlePulled) && combustion) {
-            SimVar.SetSimVarValue(`B:FUEL_Valve_Flow_Ctrl_${i}_Set`, "Number", 0);
-            SimVar.SetSimVarValue(`K:FUELSYSTEM_VALVE_CLOSE`, "Number", i + 4);
+            SimVar.SetSimVarValue("K:FUELSYSTEM_VALVE_CLOSE", "Number", i + 4);
         }
 
         // Enforce IDG failure or manual disconnect
@@ -255,6 +254,7 @@ export function applyFailureSideEffects(activeFailures: Set<FailureId>): void {
     const apuFireActive = activeFailures.has("APU_FIRE") && !(apuHandlePulled && apuDisch);
     SimVar.SetSimVarValue("L:SALTY_APU_FIRE", "Bool", apuFireActive ? 1 : 0);
     if (apuHandlePulled && SimVar.GetSimVarValue("APU PCT RPM", "percent") > 5) {
-        SimVar.SetSimVarValue("B:ELECTRICAL_APU_Starter_Set", "Number", 0);
+        SimVar.SetSimVarValue("L:XMLVAR_APU_StarterKnob_Pos", "Number", 0);
+        SimVar.SetSimVarValue("K:APU_OFF_SWITCH", "Number", 1);
     }
 }

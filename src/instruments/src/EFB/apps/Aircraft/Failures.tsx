@@ -87,7 +87,7 @@ export const Failures: FC = () => {
                             </div>
                             <div>
                                 <FailButton active={isActive} onClick={() => (isActive ? clearFailure(f.id) : triggerFailure(f.id))}>
-                                    {isActive ? "REPAIR" : "FAIL"}
+                                    {isActive ? "ACTIVE — REPAIR" : "Inject Failure"}
                                 </FailButton>
                             </div>
                         </FailureCard>
@@ -234,12 +234,12 @@ const CatTag = styled.span`
 `;
 
 const FailButton = styled.button<{ active: boolean }>`
-    border: none;
+    border: 1px solid ${(props) => (props.active ? "#ef4444" : props.theme.border)};
     border-radius: 8px;
-    padding: 9px 18px;
-    font-size: 14px;
+    padding: 9px 16px;
+    font-size: 13px;
     font-weight: 700;
     cursor: pointer;
-    background: ${(props) => (props.active ? "#22c55e" : "#ef4444")};
-    color: #fff;
+    background: ${(props) => (props.active ? "#ef4444" : "rgba(255,255,255,0.06)")};
+    color: ${(props) => (props.active ? "#fff" : props.theme.text)};
 `;

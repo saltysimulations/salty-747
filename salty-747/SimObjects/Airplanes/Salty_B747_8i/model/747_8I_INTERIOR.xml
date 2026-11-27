@@ -254,6 +254,143 @@
 					0 (&gt;B:ELECTRICAL_Battery_Switch_Set)
 				</ON_AUTOSTOP>
 			</UseInputEvent>
+			<UseTemplate Name="ASOBO_GT_Update">
+				<FREQUENCY>4</FREQUENCY>
+				<UPDATE_CODE>
+					(L:SALTY_PANEL_STATE_CMD) 1 == if{
+						0 (&gt;L:SALTY_PANEL_STATE_CMD)
+						0 (&gt;B:FUEL_Valve_Flow_Ctrl_1_Set)
+						0 (&gt;B:FUEL_Valve_Flow_Ctrl_2_Set)
+						0 (&gt;B:FUEL_Valve_Flow_Ctrl_3_Set)
+						0 (&gt;B:FUEL_Valve_Flow_Ctrl_4_Set)
+						0 (&gt;B:LIGHTING_BEACON_1_Set)
+						0 (&gt;B:LIGHTING_LOGO_0_Set)
+						0 (&gt;B:LIGHTING_NAV_0_Set)
+						0 (&gt;B:FUEL_Pump_Main_Fwd_1_Set)
+						0 (&gt;B:FUEL_Pump_Main_Aft_1_Set)
+						0 (&gt;B:FUEL_Pump_Main_Fwd_2_Set)
+						0 (&gt;L:WT_748_FUEL_PUMP_2_AFT_ON)
+						0 (&gt;B:FUEL_Pump_Fwd_2_Set)
+						0 (&gt;B:FUEL_Pump_Aft_2_Set)
+						0 (&gt;B:FUEL_Pump_Ctr_Tank_L_Set)
+						0 (&gt;B:FUEL_Pump_Ctr_Tank_R_Set)
+						0 (&gt;B:FUEL_Pump_Stab_L_Set)
+						0 (&gt;B:FUEL_Pump_Stab_R_Set)
+						0 (&gt;B:FUEL_Pump_Main_Fwd_3_Set)
+						0 (&gt;L:WT_748_FUEL_PUMP_3_AFT_ON)
+						0 (&gt;B:FUEL_Pump_Fwd_3_Set)
+						0 (&gt;B:FUEL_Pump_Aft_3_Set)
+						0 (&gt;B:FUEL_Pump_Main_Fwd_4_Set)
+						0 (&gt;B:FUEL_Pump_Main_Aft_4_Set)
+						0 (&gt;B:AIRLINER_hydraulic_elec_pump_5_Set)
+						0 (&gt;B:AIRLINER_hydraulic_elec_pump_6_Set)
+						0 (&gt;B:AIRLINER_hydraulic_elec_pump_7_Set)
+						0 (&gt;B:AIRLINER_hydraulic_elec_pump_8_Set)
+						0 (&gt;L:WT_748_BLEED_ON:1)
+						0 (&gt;L:WT_748_BLEED_ON:2)
+						0 (&gt;L:WT_748_BLEED_ON:3)
+						0 (&gt;L:WT_748_BLEED_ON:4)
+						0 (&gt;L:WT_748_PACK_ON:1)
+						0 (&gt;L:WT_748_PACK_ON:2)
+						0 (&gt;L:WT_748_PACK_ON:3)
+						0 (&gt;B:ELECTRICAL_APU_Generator_1_Set)
+						0 (&gt;B:ELECTRICAL_APU_Generator_2_Set)
+						0 (&gt;B:ELECTRICAL_APU_Starter_Set)
+						(&gt;K:YAW_DAMPER_OFF)
+						0 (&gt;B:AIRLINER_IRS_Switch_1_Set)
+						0 (&gt;B:AIRLINER_IRS_Switch_2_Set)
+						0 (&gt;B:AIRLINER_IRS_Switch_3_Set)
+						0 1 (&gt;K:2:SET_EXTERNAL_POWER)
+						0 2 (&gt;K:2:SET_EXTERNAL_POWER)
+						1 (&gt;B:ELECTRICAL_EmerLights_Cover_Set)
+						0 (&gt;B:ELECTRICAL_EmerLights_Set)
+						0 (&gt;B:AIRLINER_Standby_Power_Selector_Set)
+						0 (&gt;B:ELECTRICAL_Battery_Switch_Set)
+					}
+					(L:SALTY_PANEL_STATE_CMD) 2 == if{
+						0 (&gt;L:SALTY_PANEL_STATE_CMD)
+						1 (&gt;B:ELECTRICAL_Battery_Switch_Set)
+						1 (&gt;B:AIRLINER_Standby_Power_Selector_Set)
+						1 1 (&gt;K:2:SET_EXTERNAL_POWER)
+						1 2 (&gt;K:2:SET_EXTERNAL_POWER)
+						2 (&gt;B:AIRLINER_IRS_Switch_1_Set)
+						2 (&gt;B:AIRLINER_IRS_Switch_2_Set)
+						2 (&gt;B:AIRLINER_IRS_Switch_3_Set)
+						(&gt;H:WT_AUTO_SET_IRS_POS)
+						(&gt;K:YAW_DAMPER_ON)
+						0 (&gt;B:ELECTRICAL_EmerLights_Cover_Set)
+						1 (&gt;L:WT_748_BLEED_ON:1)
+						1 (&gt;L:WT_748_BLEED_ON:2)
+						1 (&gt;L:WT_748_BLEED_ON:3)
+						1 (&gt;L:WT_748_BLEED_ON:4)
+						1 (&gt;L:WT_748_PACK_ON:1)
+						1 (&gt;L:WT_748_PACK_ON:2)
+						0 (&gt;L:WT_748_PACK_ON:3)
+						0 (&gt;B:AIRLINER_hydraulic_elec_pump_5_Set)
+						0 (&gt;B:AIRLINER_hydraulic_elec_pump_6_Set)
+						0 (&gt;B:AIRLINER_hydraulic_elec_pump_7_Set)
+						3 (&gt;B:AIRLINER_hydraulic_elec_pump_8_Set)
+						1 (&gt;B:LIGHTING_NAV_0_Set)
+						1 (&gt;B:LIGHTING_LOGO_0_Set)
+						0 (&gt;B:LIGHTING_BEACON_1_Set)
+						0 (&gt;B:FUEL_Valve_Flow_Ctrl_1_Set)
+						0 (&gt;B:FUEL_Valve_Flow_Ctrl_2_Set)
+						0 (&gt;B:FUEL_Valve_Flow_Ctrl_3_Set)
+						0 (&gt;B:FUEL_Valve_Flow_Ctrl_4_Set)
+					}
+					(L:SALTY_PANEL_STATE_CMD) 3 == if{
+						0 (&gt;L:SALTY_PANEL_STATE_CMD)
+						1 (&gt;B:ELECTRICAL_Battery_Switch_Set)
+						1 (&gt;B:AIRLINER_Standby_Power_Selector_Set)
+						2 (&gt;B:AIRLINER_IRS_Switch_1_Set)
+						2 (&gt;B:AIRLINER_IRS_Switch_2_Set)
+						2 (&gt;B:AIRLINER_IRS_Switch_3_Set)
+						(&gt;H:WT_AUTO_SET_IRS_POS)
+						(&gt;K:YAW_DAMPER_ON)
+						0 (&gt;B:ELECTRICAL_EmerLights_Cover_Set)
+						1 (&gt;L:WT_748_BLEED_ON:1)
+						1 (&gt;L:WT_748_BLEED_ON:2)
+						1 (&gt;L:WT_748_BLEED_ON:3)
+						1 (&gt;L:WT_748_BLEED_ON:4)
+						1 (&gt;L:WT_748_PACK_ON:1)
+						1 (&gt;L:WT_748_PACK_ON:2)
+						1 (&gt;L:WT_748_PACK_ON:3)
+						1 (&gt;B:LIGHTING_NAV_0_Set)
+						1 (&gt;B:LIGHTING_LOGO_0_Set)
+						1 (&gt;B:LIGHTING_BEACON_1_Set)
+						1 (&gt;B:AIRLINER_hydraulic_elec_pump_5_Set)
+						1 (&gt;B:AIRLINER_hydraulic_elec_pump_6_Set)
+						1 (&gt;B:AIRLINER_hydraulic_elec_pump_7_Set)
+						1 (&gt;B:AIRLINER_hydraulic_elec_pump_8_Set)
+						1 (&gt;B:FUEL_Pump_Main_Fwd_1_Set)
+						1 (&gt;B:FUEL_Pump_Main_Aft_1_Set)
+						1 (&gt;B:FUEL_Pump_Main_Fwd_2_Set)
+						1 (&gt;L:WT_748_FUEL_PUMP_2_AFT_ON)
+						1 (&gt;B:FUEL_Pump_Fwd_2_Set)
+						1 (&gt;B:FUEL_Pump_Aft_2_Set)
+						1 (&gt;B:FUEL_Pump_Ctr_Tank_L_Set)
+						1 (&gt;B:FUEL_Pump_Ctr_Tank_R_Set)
+						1 (&gt;B:FUEL_Pump_Stab_L_Set)
+						1 (&gt;B:FUEL_Pump_Stab_R_Set)
+						1 (&gt;B:FUEL_Pump_Main_Fwd_3_Set)
+						1 (&gt;L:WT_748_FUEL_PUMP_3_AFT_ON)
+						1 (&gt;B:FUEL_Pump_Fwd_3_Set)
+						1 (&gt;B:FUEL_Pump_Aft_3_Set)
+						1 (&gt;B:FUEL_Pump_Main_Fwd_4_Set)
+						1 (&gt;B:FUEL_Pump_Main_Aft_4_Set)
+						(&gt;K:MIXTURE_RICH)
+						0 (&gt;B:ENGINE_Starter_Ignition_1)
+						0 (&gt;B:ENGINE_Starter_Ignition_2)
+						0 (&gt;B:ENGINE_Starter_Ignition_3)
+						0 (&gt;B:ENGINE_Starter_Ignition_4)
+						1 (&gt;B:FUEL_Valve_Flow_Ctrl_1_Set)
+						1 (&gt;B:FUEL_Valve_Flow_Ctrl_2_Set)
+						1 (&gt;B:FUEL_Valve_Flow_Ctrl_3_Set)
+						1 (&gt;B:FUEL_Valve_Flow_Ctrl_4_Set)
+						(&gt;K:ENGINE_AUTO_START)
+					}
+				</UPDATE_CODE>
+			</UseTemplate>
 		</Component>
 
 		<Component ID="Yoke_Controls">
@@ -2032,7 +2169,7 @@
 				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_electrics_drive_disc_01</NODE_ID>
 					<LEFT_SINGLE_CODE>(L:SALTY_IDG_DISC_1) ! (&gt;L:SALTY_IDG_DISC_1)</LEFT_SINGLE_CODE>
-					<SEQ1_EMISSIVE_CODE>(L:SALTY_IDG_DISC_1) (L:SALTY_IDG_FAULT_1) or (A:1:ALTERNATOR BREAKER PULLED:1, Bool) or (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_IDG_DISC_1) (L:SALTY_IDG_FAULT_1) or (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<SEQ1_NOT_DIMMABLE>True</SEQ1_NOT_DIMMABLE>
 					<ONLY_SEQ1/>
 					<FAILURE>(A:CIRCUIT ON:118, Bool)</FAILURE>
@@ -2040,7 +2177,7 @@
 				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_electrics_drive_disc_02</NODE_ID>
 					<LEFT_SINGLE_CODE>(L:SALTY_IDG_DISC_2) ! (&gt;L:SALTY_IDG_DISC_2)</LEFT_SINGLE_CODE>
-					<SEQ1_EMISSIVE_CODE>(L:SALTY_IDG_DISC_2) (L:SALTY_IDG_FAULT_2) or (A:1:ALTERNATOR BREAKER PULLED:2, Bool) or (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_IDG_DISC_2) (L:SALTY_IDG_FAULT_2) or (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<SEQ1_NOT_DIMMABLE>True</SEQ1_NOT_DIMMABLE>
 					<ONLY_SEQ1/>
 					<FAILURE>(A:CIRCUIT ON:118, Bool)</FAILURE>
@@ -2048,7 +2185,7 @@
 				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_electrics_drive_disc_03</NODE_ID>
 					<LEFT_SINGLE_CODE>(L:SALTY_IDG_DISC_3) ! (&gt;L:SALTY_IDG_DISC_3)</LEFT_SINGLE_CODE>
-					<SEQ1_EMISSIVE_CODE>(L:SALTY_IDG_DISC_3) (L:SALTY_IDG_FAULT_3) or (A:1:ALTERNATOR BREAKER PULLED:3, Bool) or (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_IDG_DISC_3) (L:SALTY_IDG_FAULT_3) or (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<SEQ1_NOT_DIMMABLE>True</SEQ1_NOT_DIMMABLE>
 					<ONLY_SEQ1/>
 					<FAILURE>(A:CIRCUIT ON:118, Bool)</FAILURE>
@@ -2056,7 +2193,7 @@
 				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_electrics_drive_disc_04</NODE_ID>
 					<LEFT_SINGLE_CODE>(L:SALTY_IDG_DISC_4) ! (&gt;L:SALTY_IDG_DISC_4)</LEFT_SINGLE_CODE>
-					<SEQ1_EMISSIVE_CODE>(L:SALTY_IDG_DISC_4) (L:SALTY_IDG_FAULT_4) or (A:1:ALTERNATOR BREAKER PULLED:4, Bool) or (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_IDG_DISC_4) (L:SALTY_IDG_FAULT_4) or (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<SEQ1_NOT_DIMMABLE>True</SEQ1_NOT_DIMMABLE>
 					<ONLY_SEQ1/>
 					<FAILURE>(A:CIRCUIT ON:118, Bool)</FAILURE>
@@ -3194,14 +3331,11 @@
 						<THRESHOLD_MOUSE>0.05</THRESHOLD_MOUSE>
 					</UseTemplate>
 
-					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
+					<UseTemplate Name="ASOBO_GT_Knob_Dummy_Boeing">
 						<NODE_ID>knob_gears_altn_flaps</NODE_ID>
 						<ANIM_NAME>gears_knob_altn_flaps</ANIM_NAME>
-						<LEFT_SINGLE_CODE>(L:SALTY_ALTN_FLAPS_ARM) ! (&gt;L:SALTY_ALTN_FLAPS_ARM)</LEFT_SINGLE_CODE>
-						<ANIM_CODE>(L:SALTY_ALTN_FLAPS_ARM) if{ 100 } els{ 50 }</ANIM_CODE>
+						<ANIM_CODE>50</ANIM_CODE>
 						<POTENTIOMETER>65</POTENTIOMETER>
-						<NO_SEQ1/>
-						<NO_SEQ2/>
 					</UseTemplate>
 
 					<!-- Alternate Flaps System - Not simulated -->

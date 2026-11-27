@@ -1,4 +1,4 @@
-import React, { FC } from "react";
+import React, { FC, useState } from "react";
 import styled from "styled-components";
 import { useSystems } from "../../lib/systems/SystemsContext";
 import { PanelStatePreset } from "../../lib/systems/types";
@@ -31,6 +31,7 @@ const PRESETS: { id: PanelStatePreset; title: string; desc: string }[] = [
 
 export const PanelStates: FC = () => {
     const { snapshot, loadPanelPreset, saveCurrentState, setAutoSaveEnabled } = useSystems();
+    const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
     return (
         <Container>
@@ -42,10 +43,18 @@ export const PanelStates: FC = () => {
                         {snapshot.lastSavedTimestamp ? new Date(snapshot.lastSavedTimestamp).toLocaleString() : "No saved panel state yet"}
                     </SubTitle>
                 </div>
-                <PrimaryButton onClick={saveCurrentState} style={{ transform: "scale(0.9)" }}>
+                <PrimaryButton
+                    onClick={() => {
+                        saveCurrentState();
+                        setStatusMsg("Saved current cockpit switch & systems state.");
+                    }}
+                    style={{ transform: "scale(0.9)" }}
+                >
                     Save Current Panel State
                 </PrimaryButton>
             </Header>
+
+            {statusMsg && <StatusBanner>{statusMsg}</StatusBanner>}
 
             <ItemGroup style={{ marginBottom: 18 }}>
                 <Toggle
@@ -66,6 +75,7 @@ export const PanelStates: FC = () => {
                             onClick={() => {
                                 if (!(p.id === "LAST_SAVED" && !snapshot.lastSavedTimestamp)) {
                                     loadPanelPreset(p.id);
+                                    setStatusMsg(`Applied preset: ${p.title}`);
                                 }
                             }}
                             style={{
@@ -82,6 +92,17 @@ export const PanelStates: FC = () => {
         </Container>
     );
 };
+
+const StatusBanner = styled.div`
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid #22c55e;
+    color: #22c55e;
+    font-size: 14px;
+    font-weight: 600;
+`;
 
 const Container = styled.div`
     width: 100%;
