@@ -38,6 +38,10 @@ import { NavigraphAuthProvider } from "./hooks/useNavigraphAuth";
 import { Aircraft as AircraftApp } from "./apps/Aircraft";
 import { GroundServices } from "./apps/Aircraft/GroundServices";
 import { FuelPayload } from "./apps/Aircraft/FuelPayload";
+import { SystemsHealth } from "./apps/Aircraft/SystemsHealth";
+import { Failures } from "./apps/Aircraft/Failures";
+import { PanelStates } from "./apps/Aircraft/PanelStates";
+import { Performance } from "./apps/Performance";
 import { FZProContextProvider } from "./apps/FZPro/AppContext";
 
 import "./index.scss";
@@ -53,6 +57,7 @@ import { DisplayAndBrightness } from "./apps/Settings/DisplayAndBrightness";
 import { Theme } from "./lib/Theme";
 import { BrightnessProvider } from "./lib/BrightnessContext";
 import { FlightProvider } from "./lib/FlightContext";
+import { SystemsProvider } from "./lib/systems/SystemsContext";
 
 export const ModalContext = createContext<{ modal: ReactNode | null; setModal: (modal: ReactNode | null) => void }>({
     modal: null,
@@ -76,58 +81,72 @@ const EFB: FC = () => {
                     <FlightProvider>
                         <WeatherContextProvider>
                             <SettingsContextProvider>
-                                <FZProContextProvider>
-                                    <FilesContextProvider>
-                                        <BrightnessProvider>
-                                            <AppLoading>
-                                                <AnimatePresence>
-                                                    <Routes location={location} key={locationKey}>
-                                                        <Route path="/" element={<RouteElement component={<HomeScreen />} noAnimation />} />
-                                                        <Route
-                                                            path="/maps"
-                                                            element={
-                                                                <RouteElement
-                                                                    component={<Maps />}
-                                                                    barProps={{ textColor: "black", backdropFilter: "blur(8px)" }}
-                                                                />
-                                                            }
-                                                        />
-                                                        <Route
-                                                            path="/settings"
-                                                            element={<RouteElement component={<Settings />} barProps={{ textColor: theme.text }} />}
-                                                        >
-                                                            <Route path="general" element={<General />} />
-                                                            <Route path="about" element={<About />} />
-                                                            <Route path="aircraft" element={<Aircraft />} />
-                                                            <Route path="acars" element={<Acars />} />
-                                                            <Route path="metar-source" element={<MetarSourceOptions />} />
-                                                            <Route path="taf-source" element={<TafSourceOptions />} />
-                                                            <Route path="atis-source" element={<AtisSourceOptions />} />
-                                                            <Route path="irs-alignment" element={<IRSAlignment />} />
-                                                            <Route path="accounts" element={<Accounts />} />
-                                                            <Route path="display" element={<DisplayAndBrightness />} />
-                                                        </Route>
-                                                        <Route path="/fzpro" element={<RouteElement component={<FZPro />} />} />
-                                                        <Route
-                                                            path="/aircraft"
-                                                            element={
-                                                                <RouteElement component={<AircraftApp />} barProps={{ textColor: theme.text }} />
-                                                            }
-                                                        >
-                                                            <Route path="ground-services" element={<GroundServices />} />
-                                                            <Route path="payload" element={<FuelPayload />} />
-                                                        </Route>
-                                                        <Route path="/weather" element={<RouteElement component={<Weather />} />} />
-                                                        <Route
-                                                            path="/files"
-                                                            element={<RouteElement component={<Files />} barProps={{ textColor: theme.text }} />}
-                                                        />
-                                                    </Routes>
-                                                </AnimatePresence>
-                                            </AppLoading>
-                                        </BrightnessProvider>
-                                    </FilesContextProvider>
-                                </FZProContextProvider>
+                                <SystemsProvider>
+                                    <FZProContextProvider>
+                                        <FilesContextProvider>
+                                            <BrightnessProvider>
+                                                <AppLoading>
+                                                    <AnimatePresence>
+                                                        <Routes location={location} key={locationKey}>
+                                                            <Route path="/" element={<RouteElement component={<HomeScreen />} noAnimation />} />
+                                                            <Route
+                                                                path="/maps"
+                                                                element={
+                                                                    <RouteElement
+                                                                        component={<Maps />}
+                                                                        barProps={{ textColor: "black", backdropFilter: "blur(8px)" }}
+                                                                    />
+                                                                }
+                                                            />
+                                                            <Route
+                                                                path="/performance"
+                                                                element={
+                                                                    <RouteElement
+                                                                        component={<Performance />}
+                                                                        barProps={{ textColor: theme.text }}
+                                                                    />
+                                                                }
+                                                            />
+                                                            <Route
+                                                                path="/settings"
+                                                                element={<RouteElement component={<Settings />} barProps={{ textColor: theme.text }} />}
+                                                            >
+                                                                <Route path="general" element={<General />} />
+                                                                <Route path="about" element={<About />} />
+                                                                <Route path="aircraft" element={<Aircraft />} />
+                                                                <Route path="acars" element={<Acars />} />
+                                                                <Route path="metar-source" element={<MetarSourceOptions />} />
+                                                                <Route path="taf-source" element={<TafSourceOptions />} />
+                                                                <Route path="atis-source" element={<AtisSourceOptions />} />
+                                                                <Route path="irs-alignment" element={<IRSAlignment />} />
+                                                                <Route path="accounts" element={<Accounts />} />
+                                                                <Route path="display" element={<DisplayAndBrightness />} />
+                                                            </Route>
+                                                            <Route path="/fzpro" element={<RouteElement component={<FZPro />} />} />
+                                                            <Route
+                                                                path="/aircraft"
+                                                                element={
+                                                                    <RouteElement component={<AircraftApp />} barProps={{ textColor: theme.text }} />
+                                                                }
+                                                            >
+                                                                <Route path="ground-services" element={<GroundServices />} />
+                                                                <Route path="payload" element={<FuelPayload />} />
+                                                                <Route path="systems" element={<SystemsHealth />} />
+                                                                <Route path="failures" element={<Failures />} />
+                                                                <Route path="states" element={<PanelStates />} />
+                                                            </Route>
+                                                            <Route path="/weather" element={<RouteElement component={<Weather />} />} />
+                                                            <Route
+                                                                path="/files"
+                                                                element={<RouteElement component={<Files />} barProps={{ textColor: theme.text }} />}
+                                                            />
+                                                        </Routes>
+                                                    </AnimatePresence>
+                                                </AppLoading>
+                                            </BrightnessProvider>
+                                        </FilesContextProvider>
+                                    </FZProContextProvider>
+                                </SystemsProvider>
                             </SettingsContextProvider>
                         </WeatherContextProvider>
                     </FlightProvider>

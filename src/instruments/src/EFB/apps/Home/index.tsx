@@ -20,9 +20,7 @@ import React, { FC } from "react";
 import styled from "styled-components";
 import { SiWikipedia } from "react-icons/si";
 import { BsYoutube, BsCameraFill, BsGearWideConnected } from "react-icons/bs";
-import { FaMapMarkerAlt, FaSafari, FaTruckLoading } from "react-icons/fa";
-import { BsFillCameraVideoFill } from "react-icons/bs";
-import { AiFillClockCircle, AiFillHome } from "react-icons/ai";
+import { FaMapMarkerAlt, FaTruckLoading, FaHeartbeat, FaExclamationTriangle, FaSave, FaBalanceScale } from "react-icons/fa";
 import { IoPaperPlane, IoCloud, IoFolder } from "react-icons/io5";
 
 import { App } from "./App";
@@ -43,10 +41,40 @@ export const HomeScreen: FC = () => (
             />
             <App name="Maps" bg="#6eff88" icon={<FaMapMarkerAlt style={{ fill: "white", transform: "scale(3.3)" }} />} route="/maps" />
             <App
+                name="OPT Perf"
+                bg="linear-gradient(0deg, #1d4ed8 0%, #3b82f6 100%)"
+                icon={<img src={opt} alt="OPT" style={{ width: 64, height: 64 }} />}
+                route="/performance"
+            />
+            <App
                 name="Ground"
                 bg="white"
-                icon={<FaTruckLoading style={{ fill: "black", transform: "scale(3.5)" }} />}
+                icon={<FaTruckLoading style={{ fill: "black", transform: "scale(3.3)" }} />}
                 route="/aircraft/ground-services"
+            />
+            <App
+                name="Payload"
+                bg="linear-gradient(0deg, #0284c7 0%, #38bdf8 100%)"
+                icon={<FaBalanceScale style={{ fill: "white", transform: "scale(3.2)" }} />}
+                route="/aircraft/payload"
+            />
+            <App
+                name="Systems"
+                bg="linear-gradient(0deg, #0f766e 0%, #14b8a6 100%)"
+                icon={<FaHeartbeat style={{ fill: "white", transform: "scale(3.2)" }} />}
+                route="/aircraft/systems"
+            />
+            <App
+                name="Failures"
+                bg="linear-gradient(0deg, #b91c1c 0%, #ef4444 100%)"
+                icon={<FaExclamationTriangle style={{ fill: "white", transform: "scale(3.2)" }} />}
+                route="/aircraft/failures"
+            />
+            <App
+                name="States"
+                bg="linear-gradient(0deg, #4338ca 0%, #6366f1 100%)"
+                icon={<FaSave style={{ fill: "white", transform: "scale(3.2)" }} />}
+                route="/aircraft/states"
             />
         </AppSection>
         <PageIndicators>

@@ -1,0 +1,143 @@
+import React, { FC } from "react";
+import styled from "styled-components";
+import { useSystems } from "../../lib/systems/SystemsContext";
+import { PanelStatePreset } from "../../lib/systems/types";
+import { PrimaryButton, SecondaryButton } from "../../components/Buttons";
+import { Toggle } from "../Settings/components/Toggle";
+import { ItemGroup } from "../../components/ItemGroup";
+
+const PRESETS: { id: PanelStatePreset; title: string; desc: string }[] = [
+    {
+        id: "COLD_AND_DARK",
+        title: "Cold & Dark",
+        desc: "All power, fuel pumps, packs, hydraulics, IRS, and engines shut down. Wheel chocks & parking brake set.",
+    },
+    {
+        id: "TURNAROUND",
+        title: "Turnaround (Gate / GPU)",
+        desc: "External power 1 & 2 connected, batteries ON, IRS aligning/NAV, Packs 1–2 running, ready for preflight & boarding.",
+    },
+    {
+        id: "READY_FOR_TAKEOFF",
+        title: "Ready for Takeoff",
+        desc: "Engines started, IRS aligned & position set, all 4 bleeds/hydraulics/fuel pumps active, RTO autobrake set.",
+    },
+    {
+        id: "LAST_SAVED",
+        title: "Load Last Saved State",
+        desc: "Restores the exact cockpit switch, electrical, bleed, IRS, and fuel cutoff state saved manually or via Auto-Save.",
+    },
+];
+
+export const PanelStates: FC = () => {
+    const { snapshot, loadPanelPreset, saveCurrentState, setAutoSaveEnabled } = useSystems();
+
+    return (
+        <Container>
+            <Header>
+                <div>
+                    <Title>Panel State Manager</Title>
+                    <SubTitle>
+                        Last Saved:{" "}
+                        {snapshot.lastSavedTimestamp ? new Date(snapshot.lastSavedTimestamp).toLocaleString() : "No saved panel state yet"}
+                    </SubTitle>
+                </div>
+                <PrimaryButton onClick={saveCurrentState} style={{ transform: "scale(0.9)" }}>
+                    Save Current Panel State
+                </PrimaryButton>
+            </Header>
+
+            <ItemGroup style={{ marginBottom: 18 }}>
+                <Toggle
+                    label="Auto-Save Panel State Every 10 Seconds"
+                    enabled={snapshot.autoSaveEnabled}
+                    onClick={() => setAutoSaveEnabled(!snapshot.autoSaveEnabled)}
+                />
+            </ItemGroup>
+
+            <Grid>
+                {PRESETS.map((p) => (
+                    <PresetCard key={p.id}>
+                        <div>
+                            <PresetTitle>{p.title}</PresetTitle>
+                            <PresetDesc>{p.desc}</PresetDesc>
+                        </div>
+                        <SecondaryButton
+                            onClick={() => {
+                                if (!(p.id === "LAST_SAVED" && !snapshot.lastSavedTimestamp)) {
+                                    loadPanelPreset(p.id);
+                                }
+                            }}
+                            style={{
+                                alignSelf: "flex-start",
+                                transform: "scale(0.9)",
+                                opacity: p.id === "LAST_SAVED" && !snapshot.lastSavedTimestamp ? 0.45 : 1,
+                            }}
+                        >
+                            Load State
+                        </SecondaryButton>
+                    </PresetCard>
+                ))}
+            </Grid>
+        </Container>
+    );
+};
+
+const Container = styled.div`
+    width: 100%;
+    height: 100%;
+    padding: 95px 38px 20px 38px;
+    box-sizing: border-box;
+    background: ${(props) => props.theme.bg};
+    color: ${(props) => props.theme.text};
+    overflow-y: auto;
+`;
+
+const Header = styled.div`
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+`;
+
+const Title = styled.div`
+    font-size: 28px;
+    font-weight: 700;
+`;
+
+const SubTitle = styled.div`
+    font-size: 15px;
+    color: ${(props) => props.theme.text};
+    opacity: 0.72;
+`;
+
+const Grid = styled.div`
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+`;
+
+const PresetCard = styled.div`
+    background: ${(props) => props.theme.primary};
+    border: 1px solid ${(props) => props.theme.border};
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+`;
+
+const PresetTitle = styled.div`
+    font-size: 20px;
+    font-weight: 700;
+    color: #4fa0fc;
+`;
+
+const PresetDesc = styled.div`
+    font-size: 14px;
+    margin-top: 6px;
+    color: ${(props) => props.theme.text};
+    opacity: 0.75;
+    line-height: 1.4;
+`;

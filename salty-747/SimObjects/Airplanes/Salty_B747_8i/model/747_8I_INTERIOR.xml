@@ -1530,19 +1530,23 @@
 				</UseTemplate>
 			</Component>
 			<Component ID="Fire_Supression_Panel">
-				<DefaultTemplateParameters>
-					<SEQ1_EMISSIVE_CODE>0</SEQ1_EMISSIVE_CODE>
-					<SEQ2_EMISSIVE_CODE>0</SEQ2_EMISSIVE_CODE>
-				</DefaultTemplateParameters>
-				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>handle_ovhd_fire_protect_cargo_arm_fwd</NODE_ID>
+					<LEFT_SINGLE_CODE>(L:SALTY_CARGO_FIRE_ARM_FWD) ! (&gt;L:SALTY_CARGO_FIRE_ARM_FWD)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_CARGO_FIRE_ARM_FWD) (L:SALTY_FIRE_TEST) or (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
+					<SEQ2_EMISSIVE_CODE>(L:SALTY_CARGO_FIRE_ARM_FWD)</SEQ2_EMISSIVE_CODE>
 				</UseTemplate>
-				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>handle_ovhd_fire_protect_cargo_arm_aft</NODE_ID>
+					<LEFT_SINGLE_CODE>(L:SALTY_CARGO_FIRE_ARM_AFT) ! (&gt;L:SALTY_CARGO_FIRE_ARM_AFT)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_CARGO_FIRE_ARM_AFT) (L:SALTY_FIRE_TEST) or (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
+					<SEQ2_EMISSIVE_CODE>(L:SALTY_CARGO_FIRE_ARM_AFT)</SEQ2_EMISSIVE_CODE>
 				</UseTemplate>
-				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_fire_protect_cargo_dish</NODE_ID>
+					<LEFT_SINGLE_CODE>(L:SALTY_CARGO_FIRE_ARM_FWD) (L:SALTY_CARGO_FIRE_ARM_AFT) or if{ 1 (&gt;L:SALTY_CARGO_FIRE_DISCH) }</LEFT_SINGLE_CODE>
 					<NO_SEQ1/>
+					<SEQ2_EMISSIVE_CODE>(L:SALTY_CARGO_FIRE_DISCH) (L:SALTY_LAMP_TEST) or</SEQ2_EMISSIVE_CODE>
 				</UseTemplate>
 			</Component>
 
@@ -2025,77 +2029,83 @@
 					<SWITCH_POSITION_VAR>XMLVAR_APU_StarterKnob_Pos</SWITCH_POSITION_VAR>
 					<!-- <ACTIVE_FUEL_PUMP_ON_RPM>17</ACTIVE_FUEL_PUMP_ON_RPM> -->
 				</UseTemplate>
-				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_electrics_drive_disc_01</NODE_ID>
-					<SEQ1_EMISSIVE_CODE>2 (A:1:ALTERNATOR BREAKER PULLED:1, Bool)</SEQ1_EMISSIVE_CODE>
+					<LEFT_SINGLE_CODE>(L:SALTY_IDG_DISC_1) ! (&gt;L:SALTY_IDG_DISC_1)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_IDG_DISC_1) (L:SALTY_IDG_FAULT_1) or (A:1:ALTERNATOR BREAKER PULLED:1, Bool) or (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<SEQ1_NOT_DIMMABLE>True</SEQ1_NOT_DIMMABLE>
 					<ONLY_SEQ1/>
 					<FAILURE>(A:CIRCUIT ON:118, Bool)</FAILURE>
 				</UseTemplate>
-				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_electrics_drive_disc_02</NODE_ID>
-					<SEQ1_EMISSIVE_CODE>3 (A:1:ALTERNATOR BREAKER PULLED:2, Bool)</SEQ1_EMISSIVE_CODE>
+					<LEFT_SINGLE_CODE>(L:SALTY_IDG_DISC_2) ! (&gt;L:SALTY_IDG_DISC_2)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_IDG_DISC_2) (L:SALTY_IDG_FAULT_2) or (A:1:ALTERNATOR BREAKER PULLED:2, Bool) or (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<SEQ1_NOT_DIMMABLE>True</SEQ1_NOT_DIMMABLE>
 					<ONLY_SEQ1/>
 					<FAILURE>(A:CIRCUIT ON:118, Bool)</FAILURE>
 				</UseTemplate>
-				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_electrics_drive_disc_03</NODE_ID>
-					<SEQ1_EMISSIVE_CODE>4 (A:1:ALTERNATOR BREAKER PULLED:3, Bool)</SEQ1_EMISSIVE_CODE>
+					<LEFT_SINGLE_CODE>(L:SALTY_IDG_DISC_3) ! (&gt;L:SALTY_IDG_DISC_3)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_IDG_DISC_3) (L:SALTY_IDG_FAULT_3) or (A:1:ALTERNATOR BREAKER PULLED:3, Bool) or (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<SEQ1_NOT_DIMMABLE>True</SEQ1_NOT_DIMMABLE>
 					<ONLY_SEQ1/>
 					<FAILURE>(A:CIRCUIT ON:118, Bool)</FAILURE>
 				</UseTemplate>
-				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_electrics_drive_disc_04</NODE_ID>
-					<SEQ1_EMISSIVE_CODE>5 (A:1:ALTERNATOR BREAKER PULLED:4, Bool)</SEQ1_EMISSIVE_CODE>
+					<LEFT_SINGLE_CODE>(L:SALTY_IDG_DISC_4) ! (&gt;L:SALTY_IDG_DISC_4)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_IDG_DISC_4) (L:SALTY_IDG_FAULT_4) or (A:1:ALTERNATOR BREAKER PULLED:4, Bool) or (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<SEQ1_NOT_DIMMABLE>True</SEQ1_NOT_DIMMABLE>
 					<ONLY_SEQ1/>
 					<FAILURE>(A:CIRCUIT ON:118, Bool)</FAILURE>
 				</UseTemplate>
-				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_electrics_utility_pwr_l</NODE_ID>
-					<SEQ1_EMISSIVE_CODE>1</SEQ1_EMISSIVE_CODE>
-					<SEQ2_EMISSIVE_CODE>0</SEQ2_EMISSIVE_CODE>
+					<LEFT_SINGLE_CODE>(L:SALTY_UTILITY_PWR_L) ! (&gt;L:SALTY_UTILITY_PWR_L)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_UTILITY_PWR_L) ! (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
+					<SEQ2_EMISSIVE_CODE>(L:SALTY_UTILITY_PWR_L)</SEQ2_EMISSIVE_CODE>
 					<PART_ID>push_ovhd_electrics_utility_pwr</PART_ID>
 				</UseTemplate>
-				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_electrics_utility_pwr_r</NODE_ID>
-					<SEQ1_EMISSIVE_CODE>1</SEQ1_EMISSIVE_CODE>
-					<SEQ2_EMISSIVE_CODE>0</SEQ2_EMISSIVE_CODE>
+					<LEFT_SINGLE_CODE>(L:SALTY_UTILITY_PWR_R) ! (&gt;L:SALTY_UTILITY_PWR_R)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_UTILITY_PWR_R) ! (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
+					<SEQ2_EMISSIVE_CODE>(L:SALTY_UTILITY_PWR_R)</SEQ2_EMISSIVE_CODE>
 					<PART_ID>push_ovhd_electrics_utility_pwr</PART_ID>
 				</UseTemplate>
-				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_elec_eng_ctrl_eec_01</NODE_ID>
-					<SEQ1_EMISSIVE_CODE>1</SEQ1_EMISSIVE_CODE>
+					<LEFT_SINGLE_CODE>(L:SALTY_EEC_ALTN_1) ! (&gt;L:SALTY_EEC_ALTN_1)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_EEC_ALTN_1) ! (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<NO_SEQ2/>
 					<ANIM_NAME>ovhd_push_elec_eng_ctrl_eec_01</ANIM_NAME>
-					<IS_INOP>True</IS_INOP>
-					<DOWN_STATE_CODE>1</DOWN_STATE_CODE>
+					<DOWN_STATE_CODE>(L:SALTY_EEC_ALTN_1) !</DOWN_STATE_CODE>
 				</UseTemplate>
-				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_elec_eng_ctrl_eec_02</NODE_ID>
-					<SEQ1_EMISSIVE_CODE>1</SEQ1_EMISSIVE_CODE>
+					<LEFT_SINGLE_CODE>(L:SALTY_EEC_ALTN_2) ! (&gt;L:SALTY_EEC_ALTN_2)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_EEC_ALTN_2) ! (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<NO_SEQ2/>
 					<ANIM_NAME>ovhd_push_elec_eng_ctrl_eec_02</ANIM_NAME>
-					<IS_INOP>True</IS_INOP>
-					<DOWN_STATE_CODE>1</DOWN_STATE_CODE>
+					<DOWN_STATE_CODE>(L:SALTY_EEC_ALTN_2) !</DOWN_STATE_CODE>
 				</UseTemplate>
-				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_elec_eng_ctrl_eec_03</NODE_ID>
-					<SEQ1_EMISSIVE_CODE>1</SEQ1_EMISSIVE_CODE>
+					<LEFT_SINGLE_CODE>(L:SALTY_EEC_ALTN_3) ! (&gt;L:SALTY_EEC_ALTN_3)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_EEC_ALTN_3) ! (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<NO_SEQ2/>
 					<ANIM_NAME>ovhd_push_elec_eng_ctrl_eec_03</ANIM_NAME>
-					<IS_INOP>True</IS_INOP>
-					<DOWN_STATE_CODE>1</DOWN_STATE_CODE>
+					<DOWN_STATE_CODE>(L:SALTY_EEC_ALTN_3) !</DOWN_STATE_CODE>
 				</UseTemplate>
-				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_elec_eng_ctrl_eec_04</NODE_ID>
-					<SEQ1_EMISSIVE_CODE>1</SEQ1_EMISSIVE_CODE>
+					<LEFT_SINGLE_CODE>(L:SALTY_EEC_ALTN_4) ! (&gt;L:SALTY_EEC_ALTN_4)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_EEC_ALTN_4) ! (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<NO_SEQ2/>
 					<ANIM_NAME>ovhd_push_elec_eng_ctrl_eec_04</ANIM_NAME>
-					<IS_INOP>True</IS_INOP>
-					<DOWN_STATE_CODE>1</DOWN_STATE_CODE>
+					<DOWN_STATE_CODE>(L:SALTY_EEC_ALTN_4) !</DOWN_STATE_CODE>
 				</UseTemplate>
 
 				<!-- IRS knobs -->
@@ -2290,19 +2300,22 @@
 					<ANIM_NAME>ovhd_push_pass_o2_yaw_damper_upper</ANIM_NAME>
 					<PART_ID>push_ovhd_pass_o2_yaw_damper</PART_ID>
 				</UseTemplate>
-				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_air_data_ram_turbine</NODE_ID>
-					<SEQ1_EMISSIVE_CODE>0</SEQ1_EMISSIVE_CODE>
+					<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_RAT_DEPLOYED)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_RAT_DEPLOYED) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<NO_SEQ2/>
 				</UseTemplate>
-				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_pressurization_man_r</NODE_ID>
-					<SEQ1_EMISSIVE_CODE>0</SEQ1_EMISSIVE_CODE>
+					<LEFT_SINGLE_CODE>(L:SALTY_PRESS_MAN_R) ! (&gt;L:SALTY_PRESS_MAN_R)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_PRESS_MAN_R) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<NO_SEQ2/>
 				</UseTemplate>
-				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>push_ovhd_pressurization_man_l</NODE_ID>
-					<SEQ1_EMISSIVE_CODE>0</SEQ1_EMISSIVE_CODE>
+					<LEFT_SINGLE_CODE>(L:SALTY_PRESS_MAN_L) ! (&gt;L:SALTY_PRESS_MAN_L)</LEFT_SINGLE_CODE>
+					<SEQ1_EMISSIVE_CODE>(L:SALTY_PRESS_MAN_L) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<NO_SEQ2/>
 				</UseTemplate>
 				<UseTemplate Name="ASOBO_GT_Anim">
@@ -3137,16 +3150,18 @@
 				</UseTemplate>
 
 				<Component ID="Dummies">
-					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_gears_altn_nose_body</NODE_ID>
 						<ANIM_NAME>gears_push_altn_nose_body</ANIM_NAME>
-						<NO_SEQ1/>
+						<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_ALTN_GEAR_NOSE_BODY) (&gt;K:GEAR_EMERGENCY_HANDLE_TOGGLE) 1 (&gt;K:GEAR_DOWN)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(L:SALTY_ALTN_GEAR_NOSE_BODY) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 						<NO_SEQ2/>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_gears_altn_wing</NODE_ID>
 						<ANIM_NAME>gears_push_altn_wing</ANIM_NAME>
-						<NO_SEQ1/>
+						<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_ALTN_GEAR_WING) (&gt;K:GEAR_EMERGENCY_HANDLE_TOGGLE) 1 (&gt;K:GEAR_DOWN)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(L:SALTY_ALTN_GEAR_WING) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 						<NO_SEQ2/>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_HANDLING_Knob_Autobrakes_Template">
@@ -3744,25 +3759,35 @@
 					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
 						<NODE_ID>push_ovhd_fire_protect_btl_dish_b_r_text</NODE_ID>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>HANDLE_OVHD_Fire_Protect_Fire_Shutoff_01</NODE_ID>
-						<NO_SEQ1/>
+						<LEFT_SINGLE_CODE>(L:SALTY_FIRE_HANDLE_1) ! (&gt;L:SALTY_FIRE_HANDLE_1) (L:SALTY_FIRE_HANDLE_1) if{ 0 (&gt;B:FUEL_Valve_Flow_Ctrl_1_Set) 1 (&gt;L:SALTY_FIRE_BOTTLE_A_1) }</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(A:ENG ON FIRE:1, Bool) (L:SALTY_FIRE_ENG_1) or (L:SALTY_FIRE_TEST) or</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>HANDLE_OVHD_Fire_Protect_Fire_Shutoff_02</NODE_ID>
-						<NO_SEQ1/>
+						<LEFT_SINGLE_CODE>(L:SALTY_FIRE_HANDLE_2) ! (&gt;L:SALTY_FIRE_HANDLE_2) (L:SALTY_FIRE_HANDLE_2) if{ 0 (&gt;B:FUEL_Valve_Flow_Ctrl_2_Set) 1 (&gt;L:SALTY_FIRE_BOTTLE_A_2) }</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(A:ENG ON FIRE:2, Bool) (L:SALTY_FIRE_ENG_2) or (L:SALTY_FIRE_TEST) or</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>HANDLE_OVHD_Fire_Protect_Fire_Shutoff_03</NODE_ID>
-						<NO_SEQ1/>
+						<LEFT_SINGLE_CODE>(L:SALTY_FIRE_HANDLE_3) ! (&gt;L:SALTY_FIRE_HANDLE_3) (L:SALTY_FIRE_HANDLE_3) if{ 0 (&gt;B:FUEL_Valve_Flow_Ctrl_3_Set) 1 (&gt;L:SALTY_FIRE_BOTTLE_A_3) }</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(A:ENG ON FIRE:3, Bool) (L:SALTY_FIRE_ENG_3) or (L:SALTY_FIRE_TEST) or</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>HANDLE_OVHD_Fire_Protect_Fire_Shutoff_04</NODE_ID>
-						<NO_SEQ1/>
+						<LEFT_SINGLE_CODE>(L:SALTY_FIRE_HANDLE_4) ! (&gt;L:SALTY_FIRE_HANDLE_4) (L:SALTY_FIRE_HANDLE_4) if{ 0 (&gt;B:FUEL_Valve_Flow_Ctrl_4_Set) 1 (&gt;L:SALTY_FIRE_BOTTLE_A_4) }</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(A:ENG ON FIRE:4, Bool) (L:SALTY_FIRE_ENG_4) or (L:SALTY_FIRE_TEST) or</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
 					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner_Dummy">
+					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>HANDLE_OVHD_Fire_Protect_APU</NODE_ID>
-						<NO_SEQ1/>
+						<LEFT_SINGLE_CODE>(L:SALTY_FIRE_APU_HANDLE) ! (&gt;L:SALTY_FIRE_APU_HANDLE) (L:SALTY_FIRE_APU_HANDLE) if{ 0 (&gt;B:ELECTRICAL_APU_Starter_Set) 1 (&gt;L:SALTY_FIRE_APU_DISCH) }</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(L:SALTY_APU_FIRE) (L:SALTY_FIRE_TEST) or</SEQ1_EMISSIVE_CODE>
+						<NO_SEQ2/>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
 						<NODE_ID>push_ovhd_fire_protect_apu_dish_btltext</NODE_ID>
