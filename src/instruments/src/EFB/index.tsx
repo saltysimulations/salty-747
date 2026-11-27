@@ -58,6 +58,8 @@ import { Theme } from "./lib/Theme";
 import { BrightnessProvider } from "./lib/BrightnessContext";
 import { FlightProvider } from "./lib/FlightContext";
 import { SystemsProvider } from "./lib/systems/SystemsContext";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { acLogger } from "./lib/systems/logger";
 
 export const ModalContext = createContext<{ modal: ReactNode | null; setModal: (modal: ReactNode | null) => void }>({
     modal: null,
@@ -73,19 +75,21 @@ const EFB: FC = () => {
     const [modal, setModal] = useState<ReactNode | null>(null);
 
     const theme = useTheme();
+    acLogger.setBootStage("EFB_RENDER");
 
     return (
         <Root>
-            <ModalContext.Provider value={{ modal, setModal }}>
-                <NavigraphAuthProvider>
-                    <FlightProvider>
-                        <WeatherContextProvider>
-                            <SettingsContextProvider>
-                                <SystemsProvider>
-                                    <FZProContextProvider>
-                                        <FilesContextProvider>
-                                            <BrightnessProvider>
-                                                <AppLoading>
+            <ErrorBoundary>
+                <ModalContext.Provider value={{ modal, setModal }}>
+                    <BrightnessProvider>
+                        <NavigraphAuthProvider>
+                            <FlightProvider>
+                                <WeatherContextProvider>
+                                    <SettingsContextProvider>
+                                        <SystemsProvider>
+                                            <FZProContextProvider>
+                                                <FilesContextProvider>
+                                                    <AppLoading>
                                                     <AnimatePresence>
                                                         <Routes location={location} key={locationKey}>
                                                             <Route path="/" element={<RouteElement component={<HomeScreen />} noAnimation />} />
@@ -142,18 +146,19 @@ const EFB: FC = () => {
                                                             />
                                                         </Routes>
                                                     </AnimatePresence>
-                                                </AppLoading>
-                                            </BrightnessProvider>
-                                        </FilesContextProvider>
-                                    </FZProContextProvider>
-                                </SystemsProvider>
-                            </SettingsContextProvider>
-                        </WeatherContextProvider>
-                    </FlightProvider>
-                </NavigraphAuthProvider>
-                {modal && <ModalOverlay onClick={() => setModal(null)} />}
-                {modal}
-            </ModalContext.Provider>
+                                                    </AppLoading>
+                                                </FilesContextProvider>
+                                            </FZProContextProvider>
+                                        </SystemsProvider>
+                                    </SettingsContextProvider>
+                                </WeatherContextProvider>
+                            </FlightProvider>
+                        </NavigraphAuthProvider>
+                    </BrightnessProvider>
+                    {modal && <ModalOverlay onClick={() => setModal(null)} />}
+                    {modal}
+                </ModalContext.Provider>
+            </ErrorBoundary>
         </Root>
     );
 };

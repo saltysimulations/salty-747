@@ -48,7 +48,7 @@ let totalPackageSize = 0;
 for (const filename of readdir(salty)) {
     const stat = fs.statSync(filename, { bigint: true });
     contentEntries.push({
-        path: path.relative(salty, filename.replace(path.sep, '/')),
+        path: path.relative(salty, filename).replace(/\\/g, '/'),
         size: Number(stat.size),
         date: Number((stat.mtimeNs / 100n) + MS_FILETIME_EPOCH),
     });

@@ -4,6 +4,7 @@ import { useSetting } from "../../hooks/useSettings";
 import { BoeingIrsAlignTimeMode } from "../settings";
 import { applyFailureSideEffects, FAILURE_CATALOG } from "./failures";
 import { applyPanelPreset, captureCurrentPanelState, loadSavedPanelStateFromStore, savePanelStateToStore } from "./panelStates";
+import { acLogger } from "./logger";
 import {
     AirframeWearState,
     BrakeUnitState,
@@ -156,6 +157,7 @@ export const SystemsProvider: FC<{ children: ReactNode | ReactNode[] }> = ({ chi
 
     const triggerFailure = useCallback((id: FailureId) => {
         activeFailuresRef.current.add(id);
+        acLogger.warn("FAIL", `Triggered failure: ${id}`);
     }, []);
 
     const clearFailure = useCallback((id: FailureId) => {
@@ -226,7 +228,12 @@ export const SystemsProvider: FC<{ children: ReactNode | ReactNode[] }> = ({ chi
     }, [clearAllFailures]);
 
     const loadPanelPreset = useCallback((preset: PanelStatePreset) => {
-        applyPanelPreset(preset);
+        try {
+            applyPanelPreset(preset);
+            acLogger.info("STATE", `Applied panel preset: ${preset}`);
+        } catch (err) {
+            acLogger.error("STATE", `Failed to apply ${preset}: ${err instanceof Error ? err.message : String(err)}`);
+        }
     }, []);
 
     const saveCurrentState = useCallback(() => {
@@ -264,7 +271,9 @@ export const SystemsProvider: FC<{ children: ReactNode | ReactNode[] }> = ({ chi
         const DT = 0.5; // 2 Hz simulation tick
 
         const interval = window.setInterval(() => {
+            try {
             tickCountRef.current += 1;
+            acLogger.recordTick();
 
             const onGround = SimVar.GetSimVarValue("SIM ON GROUND", "Bool") === 1;
             const groundSpeedKts = SimVar.GetSimVarValue("GROUND VELOCITY", "knots");
@@ -547,6 +556,9 @@ export const SystemsProvider: FC<{ children: ReactNode | ReactNode[] }> = ({ chi
                 lampTestActive: SimVar.GetSimVarValue("L:SALTY_LAMP_TEST", "Bool") === 1,
                 wear: { ...wearRef.current },
             }));
+            } catch (err) {
+                acLogger.error("SYS_TICK", err instanceof Error ? err.message : String(err));
+            }
         }, DT * 1000);
 
         return () => window.clearInterval(interval);

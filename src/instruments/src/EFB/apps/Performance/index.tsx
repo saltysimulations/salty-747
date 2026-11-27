@@ -7,6 +7,7 @@ import { SettingsContext } from "../Settings/SettingsContext";
 import { facilityLoader, getAirportIcaoFromIdent } from "../../lib/facility";
 import { WeatherData } from "../../lib/weather";
 import { SecondaryButton } from "../../components/Buttons";
+import { acLogger } from "../../lib/systems/logger";
 import {
     AutobrakeSetting,
     calculateLandingPerformance,
@@ -149,9 +150,11 @@ export const Performance: FC = () => {
             if (expanded.length > 0) {
                 applyRunwayWind(expanded[0], windDir, windSpd);
             }
-        } catch {
+            acLogger.info("OPT", `Loaded ${icao} (${expanded.length} runways)`);
+        } catch (err) {
             setRunwayOptions([]);
             setLookupStatus(`Airport ${icao} not found`);
+            acLogger.warn("OPT", `Airport lookup failed for ${icao}: ${err instanceof Error ? err.message : String(err)}`);
         }
     };
 

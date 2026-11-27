@@ -25,13 +25,18 @@ export class SaltyDataStore {
     static get(key: string, defaultVal: string): string;
     static get(key: string, defaultVal?: string): string | undefined;
     static get(key: string, defaultVal?: string): any {
-        const val = GetStoredData(`74S_${key}`);
-        // GetStoredData returns null on error, or empty string for keys that don't exist (why isn't that an error??)
-        // We could use SearchStoredData, but that spams the console with every key (somebody left their debug print in)
-        if (val === null || val.length === 0) {
+        try {
+            if (typeof GetStoredData !== "function") {
+                return defaultVal;
+            }
+            const val = GetStoredData(`74S_${key}`);
+            if (val === null || val === undefined || typeof val !== "string" || val.length === 0) {
+                return defaultVal;
+            }
+            return val;
+        } catch {
             return defaultVal;
         }
-        return val;
     }
 
     /**
@@ -41,8 +46,16 @@ export class SaltyDataStore {
      * @param val The value to assign to the property
      */
     static set(key: string, val: string): void {
-        SetStoredData(`74S_${key}`, val);
-        this.listener.triggerToAllSubscribers("74S_SALTYDATASTORE_UPDATE", key, val);
+        try {
+            if (typeof SetStoredData === "function") {
+                SetStoredData(`74S_${key}`, val);
+            }
+            if (typeof Coherent !== "undefined" && this.listener) {
+                this.listener.triggerToAllSubscribers("74S_SALTYDATASTORE_UPDATE", key, val);
+            }
+        } catch {
+            // Storage may not be ready during early gauge init
+        }
     }
 
     static subscribe(key: string, callback: SubscribeCallback): SubscribeCancellation {

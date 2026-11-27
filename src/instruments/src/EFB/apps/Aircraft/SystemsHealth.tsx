@@ -1,18 +1,38 @@
-import React, { FC } from "react";
+import React, { FC, useEffect, useState } from "react";
 import styled from "styled-components";
 import { useSystems } from "../../lib/systems/SystemsContext";
+import { acLogger, AcLogEntry } from "../../lib/systems/logger";
 import { PrimaryButton, SecondaryButton } from "../../components/Buttons";
 
 export const SystemsHealth: FC = () => {
     const { snapshot, toggleFireTest, toggleLampTest } = useSystems();
     const { irus, hydraulics, brakes, electrical, pneumatics } = snapshot;
 
+    const [logEntries, setLogEntries] = useState<AcLogEntry[]>(() => acLogger.getEntries());
+    const [onlyErrors, setOnlyErrors] = useState<boolean>(false);
+
+    useEffect(() => {
+        return acLogger.subscribe(() => {
+            setLogEntries(acLogger.getEntries());
+        });
+    }, []);
+
+    const diagStatus = acLogger.getStatus();
+    const ductPsi = Math.round(SimVar.GetSimVarValue("L:SALTY_BLEED_DUCT_PSI", "psi") || 0);
+    const ailLockout = SimVar.GetSimVarValue("L:SALTY_OUTBD_AIL_LOCKOUT", "Bool") === 1;
+    const hydDegraded = SimVar.GetSimVarValue("L:SALTY_HYD_DEGRADED", "Bool") === 1;
+    const visibleLogs = (onlyErrors ? logEntries.filter((e) => e.level !== "INFO") : logEntries).slice().reverse();
+
     return (
         <Container>
             <TopRow>
                 <div>
-                    <Heading>Aircraft Synoptic & Systems Health</Heading>
-                    <SubHeading>Live 3-IRU, 4-System Hydraulic, Electrical, Bleed & Brake Thermal Simulation</SubHeading>
+                    <Heading>Aircraft Synoptic, Status & Error Log</Heading>
+                    <SubHeading>
+                        State: <b>{diagStatus.bootStage}</b> | Last Tick: <b>{diagStatus.lastTickIso ?? "—"}</b> | Duct:{" "}
+                        <b>{ductPsi} PSI</b> | Outbd Ail Lockout: <b>{ailLockout ? "ACTIVE" : "OFF"}</b> | Hyd:{" "}
+                        <b style={{ color: hydDegraded ? "#ef4444" : "#22c55e" }}>{hydDegraded ? "DEGRADED" : "NORM"}</b>
+                    </SubHeading>
                 </div>
                 <ButtonGroup>
                     <SecondaryButton onClick={toggleFireTest} style={{ transform: "scale(0.86)" }}>
@@ -116,6 +136,33 @@ export const SystemsHealth: FC = () => {
                         </div>
                     </PneuGrid>
                 </Card>
+
+                <Card style={{ gridColumn: "1 / span 2" }}>
+                    <LogHeader>
+                        <CardTitle style={{ marginBottom: 0 }}>
+                            A/C Diagnostic Log Reference (Errors: {diagStatus.errors} | Warnings: {diagStatus.warnings})
+                        </CardTitle>
+                        <ButtonGroup>
+                            <FilterBtn active={onlyErrors} onClick={() => setOnlyErrors(!onlyErrors)}>
+                                {onlyErrors ? "Showing Warn/Error" : "All Events"}
+                            </FilterBtn>
+                            <FilterBtn active={false} onClick={() => acLogger.clear()}>
+                                Clear Log
+                            </FilterBtn>
+                        </ButtonGroup>
+                    </LogHeader>
+                    <LogBox>
+                        {visibleLogs.length === 0 ? (
+                            <Mono>No matching diagnostic entries.</Mono>
+                        ) : (
+                            visibleLogs.map((entry) => (
+                                <LogLine key={entry.id} lvl={entry.level}>
+                                    [{entry.time}] [{entry.level}] [{entry.source}] {entry.message}
+                                </LogLine>
+                            ))
+                        )}
+                    </LogBox>
+                </Card>
             </CardsGrid>
         </Container>
     );
@@ -144,9 +191,9 @@ const Heading = styled.div`
 `;
 
 const SubHeading = styled.div`
-    font-size: 15px;
+    font-size: 14px;
     color: ${(props) => props.theme.text};
-    opacity: 0.72;
+    opacity: 0.78;
 `;
 
 const ButtonGroup = styled.div`
@@ -210,4 +257,38 @@ const PneuGrid = styled.div`
     display: flex;
     justify-content: space-between;
     align-items: center;
+`;
+
+const LogHeader = styled.div`
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+`;
+
+const FilterBtn = styled.button<{ active: boolean }>`
+    border: 1px solid ${(props) => (props.active ? props.theme.select : props.theme.border)};
+    background: ${(props) => (props.active ? props.theme.select : props.theme.bg)};
+    color: ${(props) => (props.active ? "#fff" : props.theme.text)};
+    border-radius: 6px;
+    padding: 5px 11px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+`;
+
+const LogBox = styled.div`
+    max-height: 155px;
+    overflow-y: auto;
+    background: ${(props) => props.theme.bg};
+    border: 1px solid ${(props) => props.theme.border};
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-family: monospace;
+`;
+
+const LogLine = styled.div<{ lvl: "INFO" | "WARN" | "ERROR" }>`
+    font-size: 13px;
+    padding: 2px 0;
+    color: ${(props) => (props.lvl === "ERROR" ? "#ef4444" : props.lvl === "WARN" ? "#f59e0b" : props.theme.text)};
 `;
