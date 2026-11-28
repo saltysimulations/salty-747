@@ -4,6 +4,7 @@ import { FAILURE_CATALOG } from "../../lib/systems/failures";
 import { useSystems } from "../../lib/systems/SystemsContext";
 import { FailureCategory } from "../../lib/systems/types";
 import { PrimaryButton, SecondaryButton } from "../../components/Buttons";
+import { playUiSound } from "../../lib/sound";
 
 const CATEGORIES: FailureCategory[] = ["Engines", "Electrical", "Hydraulics", "Pneumatics", "Flight Controls", "Brakes & Gear"];
 
@@ -45,11 +46,11 @@ export const Failures: FC = () => {
 
             <ControlsBar>
                 <FilterRow>
-                    <FilterChip active={selectedCat === "ALL"} onClick={() => setSelectedCat("ALL")}>
+                    <FilterChip active={selectedCat === "ALL"} onClick={() => { playUiSound("tab"); setSelectedCat("ALL"); }}>
                         ALL ({FAILURE_CATALOG.length})
                     </FilterChip>
                     {CATEGORIES.map((c) => (
-                        <FilterChip key={c} active={selectedCat === c} onClick={() => setSelectedCat(c)}>
+                        <FilterChip key={c} active={selectedCat === c} onClick={() => { playUiSound("tab"); setSelectedCat(c); }}>
                             {c}
                         </FilterChip>
                     ))}
@@ -58,7 +59,10 @@ export const Failures: FC = () => {
                 <RandomBox>
                     <FilterChip
                         active={snapshot.randomFailuresEnabled}
-                        onClick={() => setRandomFailuresEnabled(!snapshot.randomFailuresEnabled)}
+                        onClick={() => {
+                            playUiSound(snapshot.randomFailuresEnabled ? "toggleOff" : "warning");
+                            setRandomFailuresEnabled(!snapshot.randomFailuresEnabled);
+                        }}
                     >
                         Random Failures: {snapshot.randomFailuresEnabled ? "ARMED" : "OFF"}
                     </FilterChip>
@@ -86,7 +90,14 @@ export const Failures: FC = () => {
                                 <div className="mel">{f.melNote}</div>
                             </div>
                             <div>
-                                <FailButton active={isActive} onClick={() => (isActive ? clearFailure(f.id) : triggerFailure(f.id))}>
+                                <FailButton
+                                    active={isActive}
+                                    onClick={() => {
+                                        playUiSound(isActive ? "toggleOff" : "warning");
+                                        if (isActive) clearFailure(f.id);
+                                        else triggerFailure(f.id);
+                                    }}
+                                >
                                     {isActive ? "ACTIVE — REPAIR" : "Inject Failure"}
                                 </FailButton>
                             </div>

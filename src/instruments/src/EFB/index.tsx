@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import "./polyfills";
 import "core-js/actual/queue-microtask";
 import React, { createContext, FC, ReactNode, useState } from "react";
 import { render } from "../Common";
@@ -41,6 +42,7 @@ import { FuelPayload } from "./apps/Aircraft/FuelPayload";
 import { SystemsHealth } from "./apps/Aircraft/SystemsHealth";
 import { Failures } from "./apps/Aircraft/Failures";
 import { PanelStates } from "./apps/Aircraft/PanelStates";
+import { Checklists } from "./apps/Aircraft/Checklists";
 import { Performance } from "./apps/Performance";
 import { FZProContextProvider } from "./apps/FZPro/AppContext";
 
@@ -138,6 +140,7 @@ const EFB: FC = () => {
                                                                 <Route path="systems" element={<SystemsHealth />} />
                                                                 <Route path="failures" element={<Failures />} />
                                                                 <Route path="states" element={<PanelStates />} />
+                        <Route path="checklists" element={<Checklists />} />
                                                             </Route>
                                                             <Route path="/weather" element={<RouteElement component={<Weather />} />} />
                                                             <Route

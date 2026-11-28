@@ -193,6 +193,110 @@ export const FAILURE_CATALOG: FailureDefinition[] = [
         melNote: "MEL 49-10: Dispatch allowed with APU inoperative (check ETOPS).",
         severity: "WARNING",
     },
+    {
+        id: "APU_FAIL",
+        name: "APU Failure",
+        category: "Engines",
+        description: "APU fails and runs down. APU generators and bleed air are lost.",
+        melNote: "MEL 49-10: Dispatch allowed with APU inoperative (check ETOPS/air start).",
+        severity: "CAUTION",
+    },
+    {
+        id: "HYD_PUMP_FAIL_1",
+        name: "Hydraulic Demand Pump 1 Failure",
+        category: "Hydraulics",
+        description: "System 1 electric demand pump fails; EDP-only operation.",
+        melNote: "MEL 29-10: Verify system 1 pressure with EDP before dispatch.",
+        severity: "CAUTION",
+    },
+    {
+        id: "HYD_PUMP_FAIL_2",
+        name: "Hydraulic Demand Pump 2 Failure",
+        category: "Hydraulics",
+        description: "System 2 electric demand pump fails; EDP-only operation.",
+        melNote: "MEL 29-10: Verify system 2 pressure with EDP before dispatch.",
+        severity: "CAUTION",
+    },
+    {
+        id: "HYD_PUMP_FAIL_3",
+        name: "Hydraulic Demand Pump 3 Failure",
+        category: "Hydraulics",
+        description: "System 3 electric demand pump fails; EDP-only operation.",
+        melNote: "MEL 29-10: Verify system 3 pressure with EDP before dispatch.",
+        severity: "CAUTION",
+    },
+    {
+        id: "HYD_PUMP_FAIL_4",
+        name: "Hydraulic Demand Pump 4 Failure",
+        category: "Hydraulics",
+        description: "System 4 electric demand pump fails; EDP-only operation.",
+        melNote: "MEL 29-10: Verify system 4 pressure with EDP before dispatch.",
+        severity: "CAUTION",
+    },
+    {
+        id: "BLEED_LEAK_1",
+        name: "Engine 1 Bleed Leak",
+        category: "Pneumatics",
+        description: "Bleed duct leak on engine 1. Bleed valve closes automatically.",
+        melNote: "MEL 36-10: Isolate affected bleed and verify duct pressure.",
+        severity: "CAUTION",
+    },
+    {
+        id: "BLEED_LEAK_2",
+        name: "Engine 2 Bleed Leak",
+        category: "Pneumatics",
+        description: "Bleed duct leak on engine 2. Bleed valve closes automatically.",
+        melNote: "MEL 36-10: Isolate affected bleed and verify duct pressure.",
+        severity: "CAUTION",
+    },
+    {
+        id: "BLEED_LEAK_3",
+        name: "Engine 3 Bleed Leak",
+        category: "Pneumatics",
+        description: "Bleed duct leak on engine 3. Bleed valve closes automatically.",
+        melNote: "MEL 36-10: Isolate affected bleed and verify duct pressure.",
+        severity: "CAUTION",
+    },
+    {
+        id: "BLEED_LEAK_4",
+        name: "Engine 4 Bleed Leak",
+        category: "Pneumatics",
+        description: "Bleed duct leak on engine 4. Bleed valve closes automatically.",
+        melNote: "MEL 36-10: Isolate affected bleed and verify duct pressure.",
+        severity: "CAUTION",
+    },
+    {
+        id: "FUEL_LEAK_1",
+        name: "Engine 1 Fuel Leak",
+        category: "Engines",
+        description: "Fuel leak downstream of the engine 1 fuel control unit.",
+        melNote: "MEL 28-10: Do not dispatch with an active fuel leak.",
+        severity: "WARNING",
+    },
+    {
+        id: "FUEL_LEAK_2",
+        name: "Engine 2 Fuel Leak",
+        category: "Engines",
+        description: "Fuel leak downstream of the engine 2 fuel control unit.",
+        melNote: "MEL 28-10: Do not dispatch with an active fuel leak.",
+        severity: "WARNING",
+    },
+    {
+        id: "FUEL_LEAK_3",
+        name: "Engine 3 Fuel Leak",
+        category: "Engines",
+        description: "Fuel leak downstream of the engine 3 fuel control unit.",
+        melNote: "MEL 28-10: Do not dispatch with an active fuel leak.",
+        severity: "WARNING",
+    },
+    {
+        id: "FUEL_LEAK_4",
+        name: "Engine 4 Fuel Leak",
+        category: "Engines",
+        description: "Fuel leak downstream of the engine 4 fuel control unit.",
+        melNote: "MEL 28-10: Do not dispatch with an active fuel leak.",
+        severity: "WARNING",
+    },
 ];
 
 export function applyFailureSideEffects(activeFailures: Set<FailureId>): void {
@@ -231,6 +335,36 @@ export function applyFailureSideEffects(activeFailures: Set<FailureId>): void {
 
         // Hydraulic leak flag
         SimVar.SetSimVarValue(`L:SALTY_HYD_LEAK_${i}`, "Bool", activeFailures.has(hydId) ? 1 : 0);
+
+        // Demand pump failure (the coupling layer forces the pump off)
+        SimVar.SetSimVarValue(
+            `L:SALTY_HYD_PUMP_FAIL_${i}`,
+            "Bool",
+            activeFailures.has(`HYD_PUMP_FAIL_${i}` as FailureId) ? 1 : 0
+        );
+
+        // Bleed duct leak: the affected bleed valve is driven closed and the
+        // duct pressure calculation in the coupling layer loses that source.
+        const bleedLeak = activeFailures.has(`BLEED_LEAK_${i}` as FailureId);
+        SimVar.SetSimVarValue(`L:SALTY_BLEED_LEAK_${i}`, "Bool", bleedLeak ? 1 : 0);
+        if (bleedLeak) {
+            SimVar.SetSimVarValue(`L:WT_748_BLEED_ON:${i}`, "Bool", 0);
+        }
+
+        // Fuel leak flag (MSFS has no writable tank quantity; exposed for EICAS
+        // and checklist guidance).
+        SimVar.SetSimVarValue(
+            `L:SALTY_FUEL_LEAK_${i}`,
+            "Bool",
+            activeFailures.has(`FUEL_LEAK_${i}` as FailureId) ? 1 : 0
+        );
+    }
+
+    // APU failure: run the APU down and remove bleed.
+    if (activeFailures.has("APU_FAIL")) {
+        SimVar.SetSimVarValue("L:XMLVAR_APU_StarterKnob_Pos", "Number", 0);
+        SimVar.SetSimVarValue("K:APU_OFF_SWITCH", "Number", 1);
+        SimVar.SetSimVarValue("L:ELECTRICAL_APU_Bleed", "Bool", 0);
     }
 
     // Packs 1..3

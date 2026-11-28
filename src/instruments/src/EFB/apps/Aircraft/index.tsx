@@ -1,7 +1,8 @@
 import React, { FC, useEffect, useState } from "react";
 import styled, { useTheme } from "styled-components";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { FaTruckLoading, FaTruck, FaHeartbeat, FaExclamationTriangle, FaSave } from "react-icons/fa";
+import { FaTruckLoading, FaTruck, FaHeartbeat, FaExclamationTriangle, FaSave, FaClipboardList } from "react-icons/fa";
+import { playUiSound } from "../../lib/sound";
 
 export const Aircraft: FC = () => (
     <AircraftContainer>
@@ -26,6 +27,7 @@ const TabSwitcher: FC = () => {
     }, [location.pathname]);
 
     const updateTab = (name: string) => {
+        playUiSound("tab");
         setTab(name);
         navigate(`/aircraft/${name}`);
     };
@@ -52,6 +54,10 @@ const TabSwitcher: FC = () => {
                 <Tab selected={tab === "states"} onClick={() => updateTab("states")}>
                     <FaSave fill={tab === "states" ? theme.select : theme.border} size={28} />
                     <div>Panel States</div>
+                </Tab>
+                <Tab selected={tab === "checklists"} onClick={() => updateTab("checklists")}>
+                    <FaClipboardList fill={tab === "checklists" ? theme.select : theme.border} size={28} />
+                    <div>Checklists</div>
                 </Tab>
             </div>
         </StyledTabSwitcher>

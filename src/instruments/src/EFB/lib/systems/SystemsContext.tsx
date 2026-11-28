@@ -3,6 +3,7 @@ import { SaltyDataStore } from "@shared/persistence";
 import { useSetting } from "../../hooks/useSettings";
 import { BoeingIrsAlignTimeMode } from "../settings";
 import { applyFailureSideEffects, FAILURE_CATALOG } from "./failures";
+import { createDefaultCoupling, updateCoupling } from "./coupling";
 import {
     applyPanelPreset,
     captureCurrentPanelState,
@@ -113,6 +114,7 @@ const initialSnapshot: SystemsSnapshot = {
         outflowManualL: false,
         outflowManualR: false,
     },
+    coupling: createDefaultCoupling(),
     activeFailures: [],
     randomFailuresEnabled: false,
     mtbfHours: 250,
@@ -492,6 +494,11 @@ export const SystemsProvider: FC<{ children: ReactNode | ReactNode[] }> = ({ chi
             const healthyHydCount = nextHyds.filter((h) => h.pressurePsi > 1200).length;
             SimVar.SetSimVarValue("L:SALTY_HYD_DEGRADED", "Bool", healthyHydCount <= 2 ? 1 : 0);
 
+            // Close the loop between the systems model and the simulator:
+            // demand pumps, crossfeed valves, bleed channels, battery/IDG and
+            // engine channels are all synchronised here.
+            const coupling = updateCoupling(nextHyds, activeFailuresRef.current, ductPsi);
+
             // 5) Brake Thermal & Wear Model
             const brakeL = SimVar.GetSimVarValue("BRAKE LEFT POSITION", "position");
             const brakeR = SimVar.GetSimVarValue("BRAKE RIGHT POSITION", "position");
@@ -584,6 +591,7 @@ export const SystemsProvider: FC<{ children: ReactNode | ReactNode[] }> = ({ chi
                 brakes: nextBrakes,
                 electrical,
                 pneumatics,
+                coupling,
                 activeFailures: Array.from(activeFailuresRef.current),
                 chocksSet,
                 airStartConnected,

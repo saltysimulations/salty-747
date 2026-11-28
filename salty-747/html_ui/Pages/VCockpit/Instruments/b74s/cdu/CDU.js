@@ -1,3 +1,5 @@
+/* Salty: Coherent GT (MSFS 2020) lacks Promise.prototype.finally, which the WT SDK uses. */
+(function(){try{if(typeof Promise!=='undefined'&&!Promise.prototype.finally){Promise.prototype.finally=function(cb){var P=this.constructor||Promise;return this.then(function(v){return P.resolve(cb()).then(function(){return v;});},function(e){return P.resolve(cb()).then(function(){throw e;});});};}}catch(e){}})();
 /**
  * A {@link Subscription} which executes a handler function every time it receives a notification.
  */

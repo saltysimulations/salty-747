@@ -25,6 +25,12 @@ Stable: https://github.com/saltysimulations/salty-747/releases
 
 Development: https://github.com/saltysimulations/salty-747/releases/download/vdev/salty-747-dev.zip
 
+## Documentation
+
+See [docs/PMDG_REALISM_UPGRADE.md](docs/PMDG_REALISM_UPGRADE.md) for the systems
+and realism upgrade notes, the pilot test procedure, and the list of known MSFS
+limitations.
+
 ## License
 The Salty Simulations 747-8 is distributed under the GNU General Public License version 3. See [LICENSE](https://github.com/saltysimulations/salty-747/blob/master/LICENSE).
 

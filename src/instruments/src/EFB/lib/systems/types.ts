@@ -24,7 +24,20 @@ export type FailureId =
     | "YAW_DAMPER_FAIL_2"
     | "BRAKE_OVERHEAT"
     | "CABIN_LEAK"
-    | "APU_FIRE";
+    | "APU_FIRE"
+    | "HYD_PUMP_FAIL_1"
+    | "HYD_PUMP_FAIL_2"
+    | "HYD_PUMP_FAIL_3"
+    | "HYD_PUMP_FAIL_4"
+    | "BLEED_LEAK_1"
+    | "BLEED_LEAK_2"
+    | "BLEED_LEAK_3"
+    | "BLEED_LEAK_4"
+    | "FUEL_LEAK_1"
+    | "FUEL_LEAK_2"
+    | "FUEL_LEAK_3"
+    | "FUEL_LEAK_4"
+    | "APU_FAIL";
 
 export interface FailureDefinition {
     id: FailureId;
@@ -92,6 +105,27 @@ export interface PneumaticSnapshot {
     outflowManualR: boolean;
 }
 
+/**
+ * Snapshot of the systems-coupling layer: values the EFB/EICAS uses to show
+ * how the simulated systems are actually driving the MSFS aircraft.
+ */
+export interface CouplingSnapshot {
+    hydraulicPumpOn: [boolean, boolean, boolean, boolean];
+    ductPsi: number;
+    apuBleedPsi: number;
+    engineBleedPsi: number;
+    asuPsi: number;
+    fuelCrossfeed: [boolean, boolean, boolean, boolean];
+    fuelJettison: boolean;
+    fuelImbalanceLbs: number;
+    batteryCharging: boolean;
+    batteryAmps: number;
+    idgOnline: [boolean, boolean, boolean, boolean];
+    n1: [number, number, number, number];
+    n2: [number, number, number, number];
+    egt: [number, number, number, number];
+}
+
 export interface AirframeWearState {
     flightHours: number;
     cycles: number;
@@ -132,6 +166,7 @@ export interface SystemsSnapshot {
     brakes: [BrakeUnitState, BrakeUnitState, BrakeUnitState, BrakeUnitState];
     electrical: ElectricalSnapshot;
     pneumatics: PneumaticSnapshot;
+    coupling: CouplingSnapshot;
     activeFailures: FailureId[];
     randomFailuresEnabled: boolean;
     mtbfHours: number;

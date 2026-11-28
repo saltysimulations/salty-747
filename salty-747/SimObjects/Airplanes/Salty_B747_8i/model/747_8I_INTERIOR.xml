@@ -259,11 +259,34 @@
 			<UseTemplate Name="ASOBO_GT_Update">
 				<FREQUENCY>4</FREQUENCY>
 				<UPDATE_CODE>
+					(L:XMLVAR_Battery_Switch_State) 1 == if{
+						(A:ELECTRICAL MASTER BATTERY:1, Bool) 0 == if{ 1 (&gt;K:MASTER_BATTERY_ON) }
+						(A:ELECTRICAL MASTER BATTERY:2, Bool) 0 == if{ 1 (&gt;K:BATTERY2_SET) }
+						6 (A:1:BUS CONNECTION ON:7, Bool) 0 == if{ 6 7 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
+						12 (A:1:BUS CONNECTION ON:13, Bool) 0 == if{ 12 13 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
+					}
+					(A:ELECTRICAL MAIN BUS VOLTAGE, volts) 18 &gt; if{
+						1 (A:1:BUS CONNECTION ON:2, Bool) 0 == if{ 2 1 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
+						1 (A:1:BUS CONNECTION ON:3, Bool) 0 == if{ 3 1 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
+						1 (A:1:BUS CONNECTION ON:4, Bool) 0 == if{ 4 1 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
+						1 (A:1:BUS CONNECTION ON:5, Bool) 0 == if{ 5 1 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
+						4 (A:1:BUS CONNECTION ON:6, Bool) 0 == if{ 6 4 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
+						4 (A:1:BUS CONNECTION ON:12, Bool) 0 == if{ 12 4 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
+						4 (A:1:BUS CONNECTION ON:10, Bool) 0 == if{ 10 4 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
+						10 (A:1:BUS CONNECTION ON:6, Bool) 1 == if{ 6 10 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
+						2 (A:1:BUS CONNECTION ON:8, Bool) 0 == if{ 8 2 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
+						8 (A:1:BUS CONNECTION ON:11, Bool) 0 == if{ 11 8 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
+						12 (A:1:BUS CONNECTION ON:11, Bool) 1 == if{ 11 12 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
+					}
 					(L:SALTY_PANEL_STATE_CMD) 1 == if{
 						0 (&gt;L:SALTY_PANEL_STATE_CMD)
 						0 (&gt;L:SALTY_TAKEOFF_ASSIST)
 						0 (&gt;L:SALTY_PWR_CHECK)
 						0 (&gt;L:SALTY_AIR_START_UNIT)
+						0 (&gt;B:ELECTRICAL_Battery_Switch_Set)
+						0 (&gt;L:XMLVAR_Battery_Switch_State)
+						6 (A:1:BUS CONNECTION ON:7, Bool) 1 == if{ 6 7 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
+						12 (A:1:BUS CONNECTION ON:13, Bool) 1 == if{ 12 13 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
 						5 (&gt;K:FUELSYSTEM_VALVE_CLOSE)
 						6 (&gt;K:FUELSYSTEM_VALVE_CLOSE)
 						7 (&gt;K:FUELSYSTEM_VALVE_CLOSE)
@@ -311,6 +334,7 @@
 						0 (&gt;L:WT_748_PACK_ON:2)
 						0 (&gt;L:WT_748_PACK_ON:3)
 						0 (&gt;L:ELECTRICAL_APU_Bleed)
+						0 (&gt;B:ELECTRICAL_APU_Bleed_Set)
 						(A:APU GENERATOR SWITCH:1, Bool) if{ 1 0 (&gt;K:2:APU_GENERATOR_SWITCH_SET) }
 						(A:APU GENERATOR SWITCH:2, Bool) if{ 2 0 (&gt;K:2:APU_GENERATOR_SWITCH_SET) }
 						(&gt;K:APU_OFF_SWITCH)
@@ -326,18 +350,24 @@
 						0 (&gt;L:EXT_PWR_COMMANDED:1)
 						0 (&gt;L:EXT_PWR_COMMANDED:2)
 						0 (&gt;L:XMLVAR_EMER_LIGHTS_ARMED)
+						0 (&gt;B:AIRLINER_Standby_Power_Selector_Set)
 						0 (&gt;L:XMLVAR_StandbyPower_Selector)
 						0 (&gt;K:AVIONICS_MASTER_SET)
 						1 (&gt;K:MASTER_BATTERY_OFF)
 						1 (&gt;L:SALTY_WHEEL_CHOCKS)
-						4 (&gt;L:SALTY_PWR_CHECK)
+						0 (&gt;L:SALTY_PWR_CHECK)
 					}
 					(L:SALTY_PANEL_STATE_CMD) 2 == if{
 						0 (&gt;L:SALTY_PANEL_STATE_CMD)
 						0 (&gt;L:SALTY_TAKEOFF_ASSIST)
+						1 (&gt;B:ELECTRICAL_Battery_Switch_Set)
 						1 (&gt;K:MASTER_BATTERY_ON)
+						1 (&gt;L:XMLVAR_Battery_Switch_State)
+						1 (&gt;B:AIRLINER_Standby_Power_Selector_Set)
 						1 (&gt;L:XMLVAR_StandbyPower_Selector)
 						1 (&gt;K:AVIONICS_MASTER_SET)
+						6 (A:1:BUS CONNECTION ON:7, Bool) 0 == if{ 6 7 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
+						12 (A:1:BUS CONNECTION ON:13, Bool) 0 == if{ 12 13 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
 						80 (&gt;K:LIGHT_POTENTIOMETER_25_SET)
 						80 (&gt;K:LIGHT_POTENTIOMETER_26_SET)
 						80 (&gt;K:LIGHT_POTENTIOMETER_27_SET)
@@ -388,9 +418,14 @@
 					(L:SALTY_PANEL_STATE_CMD) 3 == if{
 						0 (&gt;L:SALTY_PANEL_STATE_CMD)
 						0 (&gt;L:SALTY_WHEEL_CHOCKS)
+						1 (&gt;B:ELECTRICAL_Battery_Switch_Set)
 						1 (&gt;K:MASTER_BATTERY_ON)
+						1 (&gt;L:XMLVAR_Battery_Switch_State)
+						1 (&gt;B:AIRLINER_Standby_Power_Selector_Set)
 						1 (&gt;L:XMLVAR_StandbyPower_Selector)
 						1 (&gt;K:AVIONICS_MASTER_SET)
+						6 (A:1:BUS CONNECTION ON:7, Bool) 0 == if{ 6 7 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
+						12 (A:1:BUS CONNECTION ON:13, Bool) 0 == if{ 12 13 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
 						85 (&gt;K:LIGHT_POTENTIOMETER_25_SET)
 						85 (&gt;K:LIGHT_POTENTIOMETER_26_SET)
 						85 (&gt;K:LIGHT_POTENTIOMETER_27_SET)
@@ -407,10 +442,12 @@
 						90 50 (&gt;K:2:LIGHT_POTENTIOMETER_SET)
 						1 1 (&gt;K:2:SET_EXTERNAL_POWER)
 						1 2 (&gt;K:2:SET_EXTERNAL_POWER)
-						2 (&gt;L:XMLVAR_APU_StarterKnob_Pos)
-						(&gt;K:APU_STARTER)
+						2 (&gt;B:ELECTRICAL_APU_Starter_Set)
+						1 (&gt;B:ELECTRICAL_APU_Generator_1_Set)
+						1 (&gt;B:ELECTRICAL_APU_Generator_2_Set)
 						(A:APU GENERATOR SWITCH:1, Bool) 0 == if{ 1 1 (&gt;K:2:APU_GENERATOR_SWITCH_SET) }
 						(A:APU GENERATOR SWITCH:2, Bool) 0 == if{ 2 1 (&gt;K:2:APU_GENERATOR_SWITCH_SET) }
+						1 (&gt;B:ELECTRICAL_APU_Bleed_Set)
 						1 (&gt;L:ELECTRICAL_APU_Bleed)
 						2 (&gt;L:B748_IRS_Knob_State:1)
 						2 (&gt;L:B748_IRS_Knob_State:2)
@@ -424,9 +461,9 @@
 						1 (&gt;L:WT_748_BLEED_ON:2)
 						1 (&gt;L:WT_748_BLEED_ON:3)
 						1 (&gt;L:WT_748_BLEED_ON:4)
-						1 (&gt;L:WT_748_PACK_ON:1)
-						1 (&gt;L:WT_748_PACK_ON:2)
-						1 (&gt;L:WT_748_PACK_ON:3)
+						0 (&gt;L:WT_748_PACK_ON:1)
+						0 (&gt;L:WT_748_PACK_ON:2)
+						0 (&gt;L:WT_748_PACK_ON:3)
 						1 (&gt;K:NAV_LIGHTS_SET)
 						1 (&gt;K:LOGO_LIGHTS_SET)
 						1 (&gt;K:BEACON_LIGHTS_SET)
@@ -462,6 +499,10 @@
 						6 (&gt;K:FUELSYSTEM_VALVE_OPEN)
 						7 (&gt;K:FUELSYSTEM_VALVE_OPEN)
 						8 (&gt;K:FUELSYSTEM_VALVE_OPEN)
+						1 (&gt;B:FUEL_Valve_Flow_Ctrl_1_Set)
+						1 (&gt;B:FUEL_Valve_Flow_Ctrl_2_Set)
+						1 (&gt;B:FUEL_Valve_Flow_Ctrl_3_Set)
+						1 (&gt;B:FUEL_Valve_Flow_Ctrl_4_Set)
 						(A:GENERAL ENG GENERATOR SWITCH:1, Bool) 0 == if{ (&gt;K:TOGGLE_ALTERNATOR1) }
 						(A:GENERAL ENG GENERATOR SWITCH:2, Bool) 0 == if{ (&gt;K:TOGGLE_ALTERNATOR2) }
 						(A:GENERAL ENG GENERATOR SWITCH:3, Bool) 0 == if{ (&gt;K:TOGGLE_ALTERNATOR3) }
@@ -470,17 +511,18 @@
 						1 (&gt;K:TURBINE_IGNITION_SWITCH_SET2)
 						1 (&gt;K:TURBINE_IGNITION_SWITCH_SET3)
 						1 (&gt;K:TURBINE_IGNITION_SWITCH_SET4)
+						0 (&gt;B:ENGINE_Starter_Ignition_1)
+						0 (&gt;B:ENGINE_Starter_Ignition_2)
+						0 (&gt;B:ENGINE_Starter_Ignition_3)
+						0 (&gt;B:ENGINE_Starter_Ignition_4)
 						1 (&gt;L:SALTY_AIR_START_UNIT)
-						120 (&gt;L:SALTY_TAKEOFF_ASSIST)
-						4 (&gt;L:SALTY_PWR_CHECK)
-						(&gt;K:ENGINE_AUTO_START)
+						900 (&gt;L:SALTY_TAKEOFF_ASSIST)
+						12 (&gt;L:SALTY_PWR_CHECK)
 					}
 					(L:SALTY_PWR_CHECK) 0 &gt; if{
 						(L:SALTY_PWR_CHECK) 1 - (&gt;L:SALTY_PWR_CHECK)
 						(L:SALTY_PWR_CHECK) 0 == if{
 							(L:XMLVAR_Battery_Switch_State) 1 == if{
-								6 (A:1:BUS CONNECTION ON:7, Bool) 0 == if{ 6 7 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
-								12 (A:1:BUS CONNECTION ON:13, Bool) 0 == if{ 12 13 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
 								1 (&gt;K:AVIONICS_MASTER_SET)
 								(A:CIRCUIT SWITCH ON:21, Bool) 0 == if{ 21 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
 								(A:CIRCUIT SWITCH ON:22, Bool) 0 == if{ 22 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
@@ -492,11 +534,8 @@
 								(A:CIRCUIT SWITCH ON:28, Bool) 0 == if{ 28 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
 								(A:CIRCUIT SWITCH ON:29, Bool) 0 == if{ 29 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
 								(A:CIRCUIT SWITCH ON:118, Bool) 0 == if{ 118 (&gt;K:ELECTRICAL_CIRCUIT_TOGGLE) }
-								(A:CIRCUIT ON:25, Bool) 0 == if{ 0 8 (&gt;K:2:ELECTRICAL_EXECUTE_PROCEDURE) }
-								(A:CIRCUIT ON:21, Bool) 0 == if{ 0 9 (&gt;K:2:ELECTRICAL_EXECUTE_PROCEDURE) }
-							} els{
-								6 (A:1:BUS CONNECTION ON:7, Bool) 1 == if{ 6 7 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
-								12 (A:1:BUS CONNECTION ON:13, Bool) 1 == if{ 12 13 (&gt;K:2:ELECTRICAL_BUS_TO_BUS_CONNECTION_TOGGLE) }
+								(A:ELECTRICAL MAIN BUS VOLTAGE:4, volts) 18 &gt; if{ 1 8 (&gt;K:2:ELECTRICAL_EXECUTE_PROCEDURE) }
+								(A:ELECTRICAL MAIN BUS VOLTAGE:8, volts) 18 &gt; if{ 1 9 (&gt;K:2:ELECTRICAL_EXECUTE_PROCEDURE) }
 							}
 						}
 					}
@@ -510,31 +549,44 @@
 						16384 (&gt;K:MIXTURE2_SET)
 						16384 (&gt;K:MIXTURE3_SET)
 						16384 (&gt;K:MIXTURE4_SET)
-						(A:GENERAL ENG COMBUSTION:1, Bool) 0 == if{
-							(A:GENERAL ENG STARTER:1, Bool) 0 == if{ 1 (&gt;K:SET_STARTER1_HELD) }
-						} els{
-							(A:GENERAL ENG STARTER:1, Bool) 1 == if{ 0 (&gt;K:SET_STARTER1_HELD) }
-						}
-						(A:GENERAL ENG COMBUSTION:2, Bool) 0 == if{
-							(A:GENERAL ENG STARTER:2, Bool) 0 == if{ 1 (&gt;K:SET_STARTER2_HELD) }
-						} els{
-							(A:GENERAL ENG STARTER:2, Bool) 1 == if{ 0 (&gt;K:SET_STARTER2_HELD) }
-						}
-						(A:GENERAL ENG COMBUSTION:3, Bool) 0 == if{
-							(A:GENERAL ENG STARTER:3, Bool) 0 == if{ 1 (&gt;K:SET_STARTER3_HELD) }
-						} els{
-							(A:GENERAL ENG STARTER:3, Bool) 1 == if{ 0 (&gt;K:SET_STARTER3_HELD) }
-						}
-						(A:GENERAL ENG COMBUSTION:4, Bool) 0 == if{
-							(A:GENERAL ENG STARTER:4, Bool) 0 == if{ 1 (&gt;K:SET_STARTER4_HELD) }
-						} els{
-							(A:GENERAL ENG STARTER:4, Bool) 1 == if{ 0 (&gt;K:SET_STARTER4_HELD) }
+						(A:BLEED AIR APU, Bool) (A:APU PCT RPM, percent) 90 &gt; or if{
+							(A:GENERAL ENG COMBUSTION:1, Bool) 0 == if{
+								1 (&gt;K:TURBINE_IGNITION_SWITCH_SET1)
+								1 (&gt;K:STARTER1_SET)
+							} els{
+								0 (&gt;K:STARTER1_SET)
+							}
+							(A:GENERAL ENG COMBUSTION:2, Bool) 0 == if{
+								1 (&gt;K:TURBINE_IGNITION_SWITCH_SET2)
+								1 (&gt;K:STARTER2_SET)
+							} els{
+								0 (&gt;K:STARTER2_SET)
+							}
+							(A:GENERAL ENG COMBUSTION:3, Bool) 0 == if{
+								1 (&gt;K:TURBINE_IGNITION_SWITCH_SET3)
+								1 (&gt;K:STARTER3_SET)
+							} els{
+								0 (&gt;K:STARTER3_SET)
+							}
+							(A:GENERAL ENG COMBUSTION:4, Bool) 0 == if{
+								1 (&gt;K:TURBINE_IGNITION_SWITCH_SET4)
+								1 (&gt;K:STARTER4_SET)
+							} els{
+								0 (&gt;K:STARTER4_SET)
+							}
 						}
 						(A:GENERAL ENG COMBUSTION:1, Bool) (A:GENERAL ENG COMBUSTION:2, Bool) and (A:GENERAL ENG COMBUSTION:3, Bool) and (A:GENERAL ENG COMBUSTION:4, Bool) and if{
 							(A:GENERAL ENG GENERATOR SWITCH:1, Bool) 0 == if{ (&gt;K:TOGGLE_ALTERNATOR1) }
 							(A:GENERAL ENG GENERATOR SWITCH:2, Bool) 0 == if{ (&gt;K:TOGGLE_ALTERNATOR2) }
 							(A:GENERAL ENG GENERATOR SWITCH:3, Bool) 0 == if{ (&gt;K:TOGGLE_ALTERNATOR3) }
 							(A:GENERAL ENG GENERATOR SWITCH:4, Bool) 0 == if{ (&gt;K:TOGGLE_ALTERNATOR4) }
+							1 (&gt;B:ENGINE_Starter_Ignition_1)
+							1 (&gt;B:ENGINE_Starter_Ignition_2)
+							1 (&gt;B:ENGINE_Starter_Ignition_3)
+							1 (&gt;B:ENGINE_Starter_Ignition_4)
+							1 (&gt;L:WT_748_PACK_ON:1)
+							1 (&gt;L:WT_748_PACK_ON:2)
+							1 (&gt;L:WT_748_PACK_ON:3)
 							0 1 (&gt;K:2:SET_EXTERNAL_POWER)
 							0 2 (&gt;K:2:SET_EXTERNAL_POWER)
 							0 (&gt;L:EXT_PWR_COMMANDED:1)
@@ -3470,15 +3522,22 @@
 				<Component ID="Dummies">
 				<Component ID="ALTN_GEAR_AND_FLAPS">
 					<UseTemplate Name="ASOBO_GT_Update">
-						<ONCE>True</ONCE>
+						<UPDATE_ONCE>True</UPDATE_ONCE>
 						<UPDATE_CODE>
 							1 (&gt;L:SALTY_ALTN_FLAPS_DIR)
 							-2.5 (&gt;L:SALTY_WXR_TILT_L)
 							-2.5 (&gt;L:SALTY_WXR_TILT_R)
+							0 (&gt;L:SALTY_WXR_GAIN_L)
+							0 (&gt;L:SALTY_WXR_GAIN_R)
 							1 (&gt;L:SALTY_WXR_AUTO)
-							1 (&gt;L:SALTY_WXR_MODE_L)
-							1 (&gt;L:SALTY_WXR_MODE_R)
+							0 (&gt;L:SALTY_WXR_GCS)
+							0 (&gt;L:SALTY_WXR_LR)
+							0 (&gt;L:SALTY_WXR_MODE_L)
+							0 (&gt;L:SALTY_WXR_MODE_R)
+							0 (&gt;L:SALTY_WXR_REQ_L)
+							0 (&gt;L:SALTY_WXR_REQ_R)
 							2850 (&gt;L:SALTY_BRAKE_ACCUM_PSI)
+							0 (&gt;L:SALTY_GPWS_NATIVE_INHIBIT)
 						</UPDATE_CODE>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Switch_Code">
@@ -3492,17 +3551,21 @@
 					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_gears_altn_nose_body</NODE_ID>
 						<ANIM_NAME>gears_push_altn_nose_body</ANIM_NAME>
-						<LEFT_SINGLE_CODE>(L:SALTY_ALTN_GEAR_NOSE_BODY) ! (&gt;L:SALTY_ALTN_GEAR_NOSE_BODY) (L:SALTY_ALTN_GEAR_NOSE_BODY) if{ (&gt;K:GEAR_EMERGENCY_HANDLE_TOGGLE) 1 (&gt;K:GEAR_DOWN) }</LEFT_SINGLE_CODE>
+						<LEFT_SINGLE_CODE>(L:SALTY_COVER_ALTN_GEAR_NB) if{ (L:SALTY_ALTN_GEAR_NOSE_BODY) ! (&gt;L:SALTY_ALTN_GEAR_NOSE_BODY) (L:SALTY_ALTN_GEAR_NOSE_BODY) if{ (&gt;K:GEAR_EMERGENCY_HANDLE_TOGGLE) 1 (&gt;K:GEAR_DOWN) } }</LEFT_SINGLE_CODE>
 						<NO_SEQ1/>
 						<NO_SEQ2/>
+					<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_gears_altn_nose_body2</NODE_ID>
 						<ANIM_NAME>gears_btn_altn_nose_body</ANIM_NAME>
-						<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_ALTN_GEAR_NOSE_BODY) (&gt;K:GEAR_EMERGENCY_HANDLE_TOGGLE) 1 (&gt;K:GEAR_DOWN)</LEFT_SINGLE_CODE>
+						<LEFT_SINGLE_CODE>(L:SALTY_COVER_ALTN_GEAR_NB) if{ 1 (&gt;L:SALTY_ALTN_GEAR_NOSE_BODY) (&gt;K:GEAR_EMERGENCY_HANDLE_TOGGLE) 1 (&gt;K:GEAR_DOWN) }</LEFT_SINGLE_CODE>
 						<SEQ1_EMISSIVE_CODE>(L:SALTY_ALTN_GEAR_NOSE_BODY) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 						<NO_SEQ1/>
 						<NO_SEQ2/>
+					<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Switch_Code">
 						<NODE_ID>cover_gears_altn_wing</NODE_ID>
@@ -3515,18 +3578,22 @@
 					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_gears_altn_wing</NODE_ID>
 						<ANIM_NAME>gears_push_altn_wing</ANIM_NAME>
-						<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_ALTN_GEAR_WING) (&gt;K:GEAR_EMERGENCY_HANDLE_TOGGLE) 1 (&gt;K:GEAR_DOWN)</LEFT_SINGLE_CODE>
+						<LEFT_SINGLE_CODE>(L:SALTY_COVER_ALTN_GEAR_WG) if{ 1 (&gt;L:SALTY_ALTN_GEAR_WING) (&gt;K:GEAR_EMERGENCY_HANDLE_TOGGLE) 1 (&gt;K:GEAR_DOWN) }</LEFT_SINGLE_CODE>
 						<SEQ1_EMISSIVE_CODE>(L:SALTY_ALTN_GEAR_WING) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
-						<LEFT_SINGLE_CODE>(L:SALTY_ALTN_GEAR_WING) ! (&gt;L:SALTY_ALTN_GEAR_WING) (L:SALTY_ALTN_GEAR_WING) if{ (&gt;K:GEAR_EMERGENCY_HANDLE_TOGGLE) 1 (&gt;K:GEAR_DOWN) }</LEFT_SINGLE_CODE>
+						<LEFT_SINGLE_CODE>(L:SALTY_COVER_ALTN_GEAR_WG) if{ (L:SALTY_ALTN_GEAR_WING) ! (&gt;L:SALTY_ALTN_GEAR_WING) (L:SALTY_ALTN_GEAR_WING) if{ (&gt;K:GEAR_EMERGENCY_HANDLE_TOGGLE) 1 (&gt;K:GEAR_DOWN) } }</LEFT_SINGLE_CODE>
 						<NO_SEQ1/>
 						<NO_SEQ2/>
+					<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_lock_ovrd_r</NODE_ID>
 						<ANIM_NAME>btn_lock_ovrd_r</ANIM_NAME>
-						<LEFT_SINGLE_CODE>(L:SALTY_GEAR_LOCK_OVRD) ! (&gt;L:SALTY_GEAR_LOCK_OVRD) (&gt;K:GEAR_EMERGENCY_HANDLE_TOGGLE)</LEFT_SINGLE_CODE>
+						<LEFT_SINGLE_CODE>(L:SALTY_GEAR_LOCK_OVRD) ! (&gt;L:SALTY_GEAR_LOCK_OVRD)</LEFT_SINGLE_CODE>
 						<NO_SEQ1/>
 						<NO_SEQ2/>
+					<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_HANDLING_Knob_Autobrakes_Template">
 						<AIRLINER_TYPE>BOEING</AIRLINER_TYPE>
@@ -3572,6 +3639,16 @@
 				</Component>
 			</Component>
 			<Component ID="Ground_Proximity_Warning_System">
+				<UseTemplate Name="ASOBO_GT_Update">
+					<FREQUENCY>2</FREQUENCY>
+					<UPDATE_CODE>
+						(L:SALTY_GPWS_FLAP_OVRD) (L:SALTY_GPWS_GEAR_OVRD) or (L:SALTY_GPWS_TERR_OVRD) or (L:SALTY_GPWS_RWY_OVRD) or sp0
+						l0 (L:SALTY_GPWS_NATIVE_INHIBIT) != if{
+							l0 if{ 1 (&gt;L:SALTY_GPWS_NATIVE_INHIBIT) } els{ 0 (&gt;L:SALTY_GPWS_NATIVE_INHIBIT) }
+							(&gt;K:GPWS_SWITCH_TOGGLE)
+						}
+					</UPDATE_CODE>
+				</UseTemplate>
 				<!--
 				gnd_prox_push_flap_ovrd
 				gnd_prox_push_gear_ovrd
@@ -3590,7 +3667,9 @@
 					<LEFT_SINGLE_CODE>(L:SALTY_GPWS_GS_INHIBIT) ! (&gt;L:SALTY_GPWS_GS_INHIBIT)</LEFT_SINGLE_CODE>
 					<SEQ1_EMISSIVE_CODE>(L:SALTY_GPWS_GS_INHIBIT) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<NO_SEQ2/>
-				</UseTemplate>
+				<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
+					</UseTemplate>
 				<UseTemplate Name="ASOBO_GT_Switch_Code">
 					<NODE_ID>cover_gnd_prox_flap_ovrd</NODE_ID>
 					<ANIM_NAME>gnd_cover_prox_flap_ovrd</ANIM_NAME>
@@ -3602,10 +3681,12 @@
 				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>btn_gnd_prox_flap_ovrd</NODE_ID>
 					<ANIM_NAME>gnd_prox_push_flap_ovrd</ANIM_NAME>
-					<LEFT_SINGLE_CODE>(L:SALTY_GPWS_FLAP_OVRD) ! (&gt;L:SALTY_GPWS_FLAP_OVRD) (&gt;K:GPWS_SWITCH_TOGGLE)</LEFT_SINGLE_CODE>
+					<LEFT_SINGLE_CODE>(L:SALTY_COVER_GPWS_FLAP) if{ (L:SALTY_GPWS_FLAP_OVRD) ! (&gt;L:SALTY_GPWS_FLAP_OVRD) }</LEFT_SINGLE_CODE>
 					<SEQ1_EMISSIVE_CODE>(L:SALTY_GPWS_FLAP_OVRD) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<NO_SEQ2/>
-				</UseTemplate>
+				<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
+					</UseTemplate>
 				<UseTemplate Name="ASOBO_GT_Switch_Code">
 					<NODE_ID>cover_gnd_prox_gear_ovrd</NODE_ID>
 					<ANIM_NAME>gnd_cover_prox_gear_ovrd</ANIM_NAME>
@@ -3617,10 +3698,12 @@
 				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>btn_gnd_prox_gear_ovrd</NODE_ID>
 					<ANIM_NAME>gnd_prox_push_gear_ovrd</ANIM_NAME>
-					<LEFT_SINGLE_CODE>(L:SALTY_GPWS_GEAR_OVRD) ! (&gt;L:SALTY_GPWS_GEAR_OVRD)</LEFT_SINGLE_CODE>
+					<LEFT_SINGLE_CODE>(L:SALTY_COVER_GPWS_GEAR) if{ (L:SALTY_GPWS_GEAR_OVRD) ! (&gt;L:SALTY_GPWS_GEAR_OVRD) }</LEFT_SINGLE_CODE>
 					<SEQ1_EMISSIVE_CODE>(L:SALTY_GPWS_GEAR_OVRD) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<NO_SEQ2/>
-				</UseTemplate>
+				<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
+					</UseTemplate>
 				<UseTemplate Name="ASOBO_GT_Switch_Code">
 					<NODE_ID>cover_gnd_prox_terr_ovrd</NODE_ID>
 					<ANIM_NAME>gnd_cover_prox_terr_ovrd</ANIM_NAME>
@@ -3632,10 +3715,12 @@
 				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>btn_gnd_prox_terr_ovrd</NODE_ID>
 					<ANIM_NAME>gnd_prox_push_terr_ovrd</ANIM_NAME>
-					<LEFT_SINGLE_CODE>(L:SALTY_GPWS_TERR_OVRD) ! (&gt;L:SALTY_GPWS_TERR_OVRD)</LEFT_SINGLE_CODE>
+					<LEFT_SINGLE_CODE>(L:SALTY_COVER_GPWS_TERR) if{ (L:SALTY_GPWS_TERR_OVRD) ! (&gt;L:SALTY_GPWS_TERR_OVRD) }</LEFT_SINGLE_CODE>
 					<SEQ1_EMISSIVE_CODE>(L:SALTY_GPWS_TERR_OVRD) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<NO_SEQ2/>
-				</UseTemplate>
+				<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
+					</UseTemplate>
 				<UseTemplate Name="ASOBO_GT_Switch_Code">
 					<NODE_ID>cover_gnd_prox_rwy_ovrd</NODE_ID>
 					<ANIM_NAME>gnd_cover_prox_rwy_ovrd</ANIM_NAME>
@@ -3647,10 +3732,12 @@
 				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 					<NODE_ID>btn_gnd_prox_rwy_ovrd</NODE_ID>
 					<ANIM_NAME>gnd_prox_push_rwy_ovrd</ANIM_NAME>
-					<LEFT_SINGLE_CODE>(L:SALTY_GPWS_RWY_OVRD) ! (&gt;L:SALTY_GPWS_RWY_OVRD)</LEFT_SINGLE_CODE>
+					<LEFT_SINGLE_CODE>(L:SALTY_COVER_GPWS_RWY) if{ (L:SALTY_GPWS_RWY_OVRD) ! (&gt;L:SALTY_GPWS_RWY_OVRD) }</LEFT_SINGLE_CODE>
 					<SEQ1_EMISSIVE_CODE>(L:SALTY_GPWS_RWY_OVRD) (L:SALTY_LAMP_TEST) or</SEQ1_EMISSIVE_CODE>
 					<NO_SEQ2/>
-				</UseTemplate>
+				<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
+					</UseTemplate>
 			</Component>
 
 			<Component ID="Standby_Indicator">
@@ -3664,7 +3751,7 @@
 					<UseTemplate Name="ASOBO_GT_Anim_Code">
 						<ANIM_NAME>INSTRUMENT_Needle_BrakePressure</ANIM_NAME>
 						<ANIM_LAG>80</ANIM_LAG>
-						<ANIM_CODE>(A:HYDRAULIC PRESSURE:4, psi) (A:HYDRAULIC PRESSURE:8, psi) max (L:SALTY_BRAKE_ACCUM_PSI) (A:ELECTRICAL MASTER BATTERY:1, Bool) * max 40 / 0 max 100 min</ANIM_CODE>
+						<ANIM_CODE>(A:HYDRAULIC PRESSURE:4, psi) (A:HYDRAULIC PRESSURE:8, psi) max (L:SALTY_BRAKE_ACCUM_PSI) max 40 / 0 max 100 min</ANIM_CODE>
 					</UseTemplate>
 				</Component>
 				<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
@@ -3673,7 +3760,9 @@
 					<LEFT_SINGLE_CODE>3000 (&gt;L:SALTY_BRAKE_ACCUM_PSI)</LEFT_SINGLE_CODE>
 					<NO_SEQ1/>
 					<NO_SEQ2/>
-				</UseTemplate>
+				<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
+					</UseTemplate>
 			</Component>
 		</Component>
 		</Component>
@@ -3980,108 +4069,148 @@
 						<NODE_ID>btn_wx_radar_wx_top</NODE_ID>
 						<ANIM_NAME>wx_radar_push_wx_top</ANIM_NAME>
 						<SEQ1_NODE_ID>btn_wx_radar_wx_top_decal</SEQ1_NODE_ID>
-						<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_WXR_MODE_L) (&gt;H:AS01B_MFD_1_WXR)</LEFT_SINGLE_CODE>
-						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_WXR_MODE_L) (L:SALTY_WXR_REQ_L) 1 + (&gt;L:SALTY_WXR_REQ_L)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(L:SALTY_WXR_MODE_L) 1 == if{ 1 } els{ 0.35 } (A:LIGHT POTENTIOMETER:70, Percent over 100) *</SEQ1_EMISSIVE_CODE>
+						<SEQ1_EMISSIVE_DRIVES_VISIBILITY>False</SEQ1_EMISSIVE_DRIVES_VISIBILITY>
 						<NO_SEQ2/>
+					<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_wx_radar_wxt_top</NODE_ID>
 						<ANIM_NAME>wx_radar_push_wxt_top</ANIM_NAME>
 						<SEQ1_NODE_ID>btn_wx_radar_wxt_top_decal</SEQ1_NODE_ID>
-						<LEFT_SINGLE_CODE>2 (&gt;L:SALTY_WXR_MODE_L) (&gt;H:AS01B_MFD_1_WXR)</LEFT_SINGLE_CODE>
-						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<LEFT_SINGLE_CODE>2 (&gt;L:SALTY_WXR_MODE_L) (L:SALTY_WXR_REQ_L) 1 + (&gt;L:SALTY_WXR_REQ_L)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(L:SALTY_WXR_MODE_L) 2 == if{ 1 } els{ 0.35 } (A:LIGHT POTENTIOMETER:70, Percent over 100) *</SEQ1_EMISSIVE_CODE>
+						<SEQ1_EMISSIVE_DRIVES_VISIBILITY>False</SEQ1_EMISSIVE_DRIVES_VISIBILITY>
 						<NO_SEQ2/>
+					<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_wx_radar_tfr_top</NODE_ID>
 						<ANIM_NAME>wx_radar_push_tfr_top</ANIM_NAME>
 						<SEQ1_NODE_ID>btn_wx_radar_tfr_top_decal</SEQ1_NODE_ID>
-						<LEFT_SINGLE_CODE>5 (&gt;L:SALTY_WXR_MODE_L) (&gt;H:AS01B_MFD_1_WXR)</LEFT_SINGLE_CODE>
-						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<LEFT_SINGLE_CODE>5 (&gt;L:SALTY_WXR_MODE_L) (L:SALTY_WXR_REQ_L) 1 + (&gt;L:SALTY_WXR_REQ_L)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(L:SALTY_WXR_MODE_L) 5 == if{ 1 } els{ 0.35 } (A:LIGHT POTENTIOMETER:70, Percent over 100) *</SEQ1_EMISSIVE_CODE>
+						<SEQ1_EMISSIVE_DRIVES_VISIBILITY>False</SEQ1_EMISSIVE_DRIVES_VISIBILITY>
 						<NO_SEQ2/>
+					<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_wx_radar_map_top</NODE_ID>
 						<ANIM_NAME>wx_radar_push_map_top</ANIM_NAME>
 						<SEQ1_NODE_ID>btn_wx_radar_map_top_decal</SEQ1_NODE_ID>
-						<LEFT_SINGLE_CODE>3 (&gt;L:SALTY_WXR_MODE_L)</LEFT_SINGLE_CODE>
-						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<LEFT_SINGLE_CODE>3 (&gt;L:SALTY_WXR_MODE_L) (L:SALTY_WXR_REQ_L) 1 + (&gt;L:SALTY_WXR_REQ_L)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(L:SALTY_WXR_MODE_L) 3 == if{ 1 } els{ 0.35 } (A:LIGHT POTENTIOMETER:70, Percent over 100) *</SEQ1_EMISSIVE_CODE>
+						<SEQ1_EMISSIVE_DRIVES_VISIBILITY>False</SEQ1_EMISSIVE_DRIVES_VISIBILITY>
 						<NO_SEQ2/>
+					<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_wx_radar_gcs_top</NODE_ID>
 						<ANIM_NAME>wx_radar_push_gcs_top</ANIM_NAME>
 						<SEQ1_NODE_ID>btn_wx_radar_gcs_top_decal</SEQ1_NODE_ID>
 						<LEFT_SINGLE_CODE>(L:SALTY_WXR_GCS) ! (&gt;L:SALTY_WXR_GCS)</LEFT_SINGLE_CODE>
-						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<SEQ1_EMISSIVE_CODE>(L:SALTY_WXR_GCS) if{ 1 } els{ 0.35 } (A:LIGHT POTENTIOMETER:70, Percent over 100) *</SEQ1_EMISSIVE_CODE>
+						<SEQ1_EMISSIVE_DRIVES_VISIBILITY>False</SEQ1_EMISSIVE_DRIVES_VISIBILITY>
 						<NO_SEQ2/>
+					<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_wx_radar_wx_bot</NODE_ID>
 						<ANIM_NAME>wx_radar_push_wx_bot</ANIM_NAME>
 						<SEQ1_NODE_ID>btn_wx_radar_wx_bot_decal</SEQ1_NODE_ID>
-						<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_WXR_MODE_R) (&gt;H:AS01B_MFD_2_WXR)</LEFT_SINGLE_CODE>
-						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<LEFT_SINGLE_CODE>1 (&gt;L:SALTY_WXR_MODE_R) (L:SALTY_WXR_REQ_R) 1 + (&gt;L:SALTY_WXR_REQ_R)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(L:SALTY_WXR_MODE_R) 1 == if{ 1 } els{ 0.35 } (A:LIGHT POTENTIOMETER:70, Percent over 100) *</SEQ1_EMISSIVE_CODE>
+						<SEQ1_EMISSIVE_DRIVES_VISIBILITY>False</SEQ1_EMISSIVE_DRIVES_VISIBILITY>
 						<NO_SEQ2/>
+					<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_wx_radar_wxt_bot</NODE_ID>
 						<ANIM_NAME>wx_radar_push_wxt_bot</ANIM_NAME>
 						<SEQ1_NODE_ID>btn_wx_radar_wxt_bot_decal</SEQ1_NODE_ID>
-						<LEFT_SINGLE_CODE>2 (&gt;L:SALTY_WXR_MODE_R) (&gt;H:AS01B_MFD_2_WXR)</LEFT_SINGLE_CODE>
-						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<LEFT_SINGLE_CODE>2 (&gt;L:SALTY_WXR_MODE_R) (L:SALTY_WXR_REQ_R) 1 + (&gt;L:SALTY_WXR_REQ_R)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(L:SALTY_WXR_MODE_R) 2 == if{ 1 } els{ 0.35 } (A:LIGHT POTENTIOMETER:70, Percent over 100) *</SEQ1_EMISSIVE_CODE>
+						<SEQ1_EMISSIVE_DRIVES_VISIBILITY>False</SEQ1_EMISSIVE_DRIVES_VISIBILITY>
 						<NO_SEQ2/>
+					<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_wx_radar_tfr_bot</NODE_ID>
 						<ANIM_NAME>wx_radar_push_tfr_bot</ANIM_NAME>
 						<SEQ1_NODE_ID>btn_wx_radar_tfr_bot_decal</SEQ1_NODE_ID>
-						<LEFT_SINGLE_CODE>5 (&gt;L:SALTY_WXR_MODE_R) (&gt;H:AS01B_MFD_2_WXR)</LEFT_SINGLE_CODE>
-						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<LEFT_SINGLE_CODE>5 (&gt;L:SALTY_WXR_MODE_R) (L:SALTY_WXR_REQ_R) 1 + (&gt;L:SALTY_WXR_REQ_R)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(L:SALTY_WXR_MODE_R) 5 == if{ 1 } els{ 0.35 } (A:LIGHT POTENTIOMETER:70, Percent over 100) *</SEQ1_EMISSIVE_CODE>
+						<SEQ1_EMISSIVE_DRIVES_VISIBILITY>False</SEQ1_EMISSIVE_DRIVES_VISIBILITY>
 						<NO_SEQ2/>
+					<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_wx_radar_map_bot</NODE_ID>
 						<ANIM_NAME>wx_radar_push_map_bot</ANIM_NAME>
 						<SEQ1_NODE_ID>btn_wx_radar_map_bot_decal</SEQ1_NODE_ID>
-						<LEFT_SINGLE_CODE>3 (&gt;L:SALTY_WXR_MODE_R)</LEFT_SINGLE_CODE>
-						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<LEFT_SINGLE_CODE>3 (&gt;L:SALTY_WXR_MODE_R) (L:SALTY_WXR_REQ_R) 1 + (&gt;L:SALTY_WXR_REQ_R)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(L:SALTY_WXR_MODE_R) 3 == if{ 1 } els{ 0.35 } (A:LIGHT POTENTIOMETER:70, Percent over 100) *</SEQ1_EMISSIVE_CODE>
+						<SEQ1_EMISSIVE_DRIVES_VISIBILITY>False</SEQ1_EMISSIVE_DRIVES_VISIBILITY>
 						<NO_SEQ2/>
+					<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_wx_radar_gcs_bot</NODE_ID>
 						<ANIM_NAME>wx_radar_push_gcs_bot</ANIM_NAME>
 						<SEQ1_NODE_ID>btn_wx_radar_gcs_bot_decal</SEQ1_NODE_ID>
 						<LEFT_SINGLE_CODE>(L:SALTY_WXR_GCS) ! (&gt;L:SALTY_WXR_GCS)</LEFT_SINGLE_CODE>
-						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<SEQ1_EMISSIVE_CODE>(L:SALTY_WXR_GCS) if{ 1 } els{ 0.35 } (A:LIGHT POTENTIOMETER:70, Percent over 100) *</SEQ1_EMISSIVE_CODE>
+						<SEQ1_EMISSIVE_DRIVES_VISIBILITY>False</SEQ1_EMISSIVE_DRIVES_VISIBILITY>
 						<NO_SEQ2/>
+					<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_wx_radar_auto</NODE_ID>
 						<ANIM_NAME>wx_radar_push_auto</ANIM_NAME>
 						<SEQ1_NODE_ID>btn_wx_radar_auto_decal</SEQ1_NODE_ID>
 						<LEFT_SINGLE_CODE>(L:SALTY_WXR_AUTO) ! (&gt;L:SALTY_WXR_AUTO) (L:SALTY_WXR_AUTO) if{ -2.5 (&gt;L:SALTY_WXR_TILT_L) -2.5 (&gt;L:SALTY_WXR_TILT_R) }</LEFT_SINGLE_CODE>
-						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<SEQ1_EMISSIVE_CODE>(L:SALTY_WXR_AUTO) if{ 1 } els{ 0.35 } (A:LIGHT POTENTIOMETER:70, Percent over 100) *</SEQ1_EMISSIVE_CODE>
+						<SEQ1_EMISSIVE_DRIVES_VISIBILITY>False</SEQ1_EMISSIVE_DRIVES_VISIBILITY>
 						<NO_SEQ2/>
+					<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_wx_radar_lr</NODE_ID>
 						<ANIM_NAME>wx_radar_push_lr</ANIM_NAME>
 						<SEQ1_NODE_ID>btn_wx_radar_lr_decal</SEQ1_NODE_ID>
-						<LEFT_SINGLE_CODE>(L:SALTY_WXR_LR) ! (&gt;L:SALTY_WXR_LR)</LEFT_SINGLE_CODE>
-						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<LEFT_SINGLE_CODE>(L:SALTY_WXR_LR) ! (&gt;L:SALTY_WXR_LR) (L:SALTY_WXR_REQ_L) 1 + (&gt;L:SALTY_WXR_REQ_L) (L:SALTY_WXR_REQ_R) 1 + (&gt;L:SALTY_WXR_REQ_R)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(L:SALTY_WXR_LR) if{ 1 } els{ 0.35 } (A:LIGHT POTENTIOMETER:70, Percent over 100) *</SEQ1_EMISSIVE_CODE>
+						<SEQ1_EMISSIVE_DRIVES_VISIBILITY>False</SEQ1_EMISSIVE_DRIVES_VISIBILITY>
 						<NO_SEQ2/>
+					<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Push_Button_Airliner">
 						<NODE_ID>btn_wx_radar_test</NODE_ID>
 						<ANIM_NAME>wx_radar_push_test</ANIM_NAME>
 						<SEQ1_NODE_ID>btn_wx_radar_test_decal</SEQ1_NODE_ID>
-						<LEFT_SINGLE_CODE>4 (&gt;L:SALTY_WXR_MODE_L) 4 (&gt;L:SALTY_WXR_MODE_R) (&gt;H:AS01B_MFD_1_WXR)</LEFT_SINGLE_CODE>
-						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
+						<LEFT_SINGLE_CODE>4 (&gt;L:SALTY_WXR_MODE_L) 4 (&gt;L:SALTY_WXR_MODE_R) (L:SALTY_WXR_REQ_L) 1 + (&gt;L:SALTY_WXR_REQ_L) (L:SALTY_WXR_REQ_R) 1 + (&gt;L:SALTY_WXR_REQ_R)</LEFT_SINGLE_CODE>
+						<SEQ1_EMISSIVE_CODE>(L:SALTY_WXR_MODE_L) 4 == (L:SALTY_WXR_MODE_R) 4 == or if{ 1 } els{ 0.35 } (A:LIGHT POTENTIOMETER:70, Percent over 100) *</SEQ1_EMISSIVE_CODE>
+						<SEQ1_EMISSIVE_DRIVES_VISIBILITY>False</SEQ1_EMISSIVE_DRIVES_VISIBILITY>
 						<NO_SEQ2/>
+					<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Knob_Finite_Code">
 						<NODE_ID>knob_wx_radar_gain_l</NODE_ID>
+						<DONT_OVERRIDE_BASE_EMISSIVE>True</DONT_OVERRIDE_BASE_EMISSIVE>
 						<ANIM_NAME>wx_radar_knob_gain_l</ANIM_NAME>
 						<NUM_STATES>31</NUM_STATES>
 						<STATE_MAX_TIMER>0</STATE_MAX_TIMER>
@@ -4097,10 +4226,8 @@
 						<LEFT_SINGLE_CODE>(L:SALTY_WXR_GAIN_L) 2 + s0 l0 8 &gt; if{ -8 (&gt;L:SALTY_WXR_GAIN_L) } els{ l0 (&gt;L:SALTY_WXR_GAIN_L) }</LEFT_SINGLE_CODE>
 						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
 						<NO_SEQ2/>
-					</UseTemplate>
-					<UseTemplate Name="ASOBO_GT_Component_Emissive_Gauge">
-						<NODE_ID>knob_wx_radar_gain_l</NODE_ID>
-						<DONT_OVERRIDE_BASE_EMISSIVE>True</DONT_OVERRIDE_BASE_EMISSIVE>
+					<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
 					</UseTemplate>
 					<UseTemplate Name="ASOBO_GT_Knob_Finite_Code">
 						<NODE_ID>knob_wx_radar_gain_r</NODE_ID>
@@ -4120,6 +4247,8 @@
 						<LEFT_SINGLE_CODE>(L:SALTY_WXR_GAIN_R) 2 + s0 l0 8 &gt; if{ -8 (&gt;L:SALTY_WXR_GAIN_R) } els{ l0 (&gt;L:SALTY_WXR_GAIN_R) }</LEFT_SINGLE_CODE>
 						<SEQ1_EMISSIVE_CODE>(A:LIGHT POTENTIOMETER:70, Percent over 100)</SEQ1_EMISSIVE_CODE>
 						<NO_SEQ2/>
+					<WWISE_EVENT_1>pushbutton_in</WWISE_EVENT_1>
+						<WWISE_EVENT_2>pushbutton_out</WWISE_EVENT_2>
 					</UseTemplate>
 				</Component>
 				<Component ID="FUEL">
@@ -5312,63 +5441,6 @@
 			</UseTemplate>
 			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
 				<NODE_ID>btn_rudder_01</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_gcs_bot</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_map_bot</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_wxt_bot</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_wx_bot</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_tfr_bot</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_test</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_lr</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_auto</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_gcs_top</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_map_top</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_wxt_top</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_wx_top</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_tfr_top</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_gain_r</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>knob_wx_radar_gain_r2</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>knob_wx_radar_gain_r</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>btn_wx_radar_gain_l</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>knob_wx_radar_gain_l2</NODE_ID>
-			</UseTemplate>
-			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
-				<NODE_ID>knob_wx_radar_gain_l</NODE_ID>
 			</UseTemplate>
 			<UseTemplate Name="ASOBO_GT_Interaction_Tooltip">
 				<NODE_ID>push_ovhd_elt</NODE_ID>

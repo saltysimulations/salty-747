@@ -1,4 +1,4 @@
-import React, { FC, useState } from "react";
+import React, { FC, useEffect, useState } from "react";
 import styled from "styled-components";
 import { useSystems } from "../../lib/systems/SystemsContext";
 import { PanelStatePreset } from "../../lib/systems/types";
@@ -28,6 +28,62 @@ const PRESETS: { id: PanelStatePreset; title: string; desc: string }[] = [
         desc: "Restores the exact cockpit switch, electrical, bleed, IRS, and fuel cutoff state saved manually or via Auto-Save.",
     },
 ];
+
+const readNum = (name: string, unit = "Number"): number => {
+    try {
+        return SimVar.GetSimVarValue(name, unit) as number;
+    } catch {
+        return 0;
+    }
+};
+
+const readBool = (name: string): number => readNum(name, "Bool") === 1 ? 1 : 0;
+
+/**
+ * Live electrical / display power readout. Kept visible on the panel-state page so
+ * a single screenshot shows exactly which bus or instrument is not being powered.
+ */
+const PowerDiagnosticsReadout: FC = () => {
+    const [lines, setLines] = useState<string[]>([]);
+
+    useEffect(() => {
+        const update = () => {
+            const f = (v: number) => v.toFixed(1);
+            setLines([
+                `BattSw=${readNum("L:XMLVAR_Battery_Switch_State")} StbySel=${readNum("L:XMLVAR_StandbyPower_Selector")} ` +
+                    `Bat1=${readBool("ELECTRICAL MASTER BATTERY:1")} Bat2=${readBool("ELECTRICAL MASTER BATTERY:2")}`,
+                `Bus=${f(readNum("ELECTRICAL MAIN BUS VOLTAGE", "volts"))}V AC3=${f(readNum("ELECTRICAL MAIN BUS VOLTAGE:4", "volts"))}V ` +
+                    `Stby10=${f(readNum("ELECTRICAL MAIN BUS VOLTAGE:10", "volts"))}V ` +
+                    `Stby11=${f(readNum("ELECTRICAL MAIN BUS VOLTAGE:11", "volts"))}V ` +
+                    `Ext=${readBool("EXTERNAL POWER ON:1")}/${readBool("EXTERNAL POWER ON:2")}`,
+                `C21=${readBool("CIRCUIT ON:21")}/${readBool("CIRCUIT SWITCH ON:21")} ` +
+                    `C23=${readBool("CIRCUIT ON:23")}/${readBool("CIRCUIT SWITCH ON:23")} ` +
+                    `C25=${readBool("CIRCUIT ON:25")}/${readBool("CIRCUIT SWITCH ON:25")} ` +
+                    `C27=${readBool("CIRCUIT ON:27")}/${readBool("CIRCUIT SWITCH ON:27")} ` +
+                    `C118=${readBool("CIRCUIT ON:118")} AV=${readBool("CIRCUIT AVIONICS ON")}`,
+                `PFD1=${readNum("L:WTB748_PFD_1_State")}/${f(readNum("L:WTB748_PFD_1_ScreenLuminosity"))} ` +
+                    `MFD1=${readNum("L:WTB748_MFD_1_State")} EICAS1=${readNum("L:WTB748_MFD_3_State")} ` +
+                    `CDU1=${readNum("L:WTB748_CDU_1_State")} ` +
+                    `PFDhtml=${readNum("L:WTB748_PFD_State")}`,
+                `Pot25=${readNum("LIGHT POTENTIOMETER:25", "percent").toFixed(0)}% ` +
+                    `APU=${readNum("APU PCT RPM", "percent").toFixed(0)}% BleedAPU=${readBool("BLEED AIR APU")} ` +
+                    `N2#1=${readNum("ENG N2 RPM:1", "percent").toFixed(0)}% Starter1=${readBool("GENERAL ENG STARTER:1")}`,
+            ]);
+        };
+        update();
+        const id = window.setInterval(update, 1000);
+        return () => window.clearInterval(id);
+    }, []);
+
+    return (
+        <DiagBox>
+            <DiagTitle>LIVE POWER DIAGNOSTICS</DiagTitle>
+            {lines.map((line, idx) => (
+                <div key={idx}>{line}</div>
+            ))}
+        </DiagBox>
+    );
+};
 
 export const PanelStates: FC = () => {
     const { snapshot, lastPresetStatus, loadPanelPreset, saveCurrentState, setAutoSaveEnabled } = useSystems();
@@ -69,6 +125,7 @@ export const PanelStates: FC = () => {
                     )}
                 </StatusBanner>
             )}
+
 
             <ItemGroup style={{ marginBottom: 18 }}>
                 <Toggle
@@ -125,6 +182,28 @@ const IssueList = styled.ul`
     font-size: 12px;
     font-weight: 400;
     line-height: 1.45;
+`;
+
+const DiagBox = styled.div`
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px dashed ${(props) => props.theme.border};
+    background: rgba(0, 0, 0, 0.18);
+    font-family: monospace;
+    font-size: 11px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    color: ${(props) => props.theme.text};
+    opacity: 0.9;
+`;
+
+const DiagTitle = styled.div`
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    opacity: 0.6;
+    margin-bottom: 3px;
 `;
 
 const Container = styled.div`
