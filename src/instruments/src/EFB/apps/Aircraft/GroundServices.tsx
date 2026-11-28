@@ -5,15 +5,19 @@ import { ItemGroup } from "../../components/ItemGroup";
 import { useSimVar } from "react-msfs";
 import { PrimaryButton } from "../../components/Buttons";
 import { ListItem } from "../../components/ListItem";
+import { useSystems } from "../../lib/systems/SystemsContext";
 
 export const GroundServices: FC = () => {
     const [left1Door, setLeft1Door] = useSimVar("INTERACTIVE POINT GOAL:10", "Percent over 100");
     const [right5Door, setRight5Door] = useSimVar("INTERACTIVE POINT GOAL:1", "Percent over 100");
     const [cargoFwd, setCargoFwd] = useSimVar("INTERACTIVE POINT GOAL:12", "Percent over 100");
+    const [extPwr1, setExtPwr1] = useSimVar("L:EXT_PWR_COMMANDED:1", "Bool");
+    const [extPwr2, setExtPwr2] = useSimVar("L:EXT_PWR_COMMANDED:2", "Bool");
     const [, toggleFuelTruck] = useSimVar("K:REQUEST_FUEL_KEY", "");
     const [, toggleBaggageTruck] = useSimVar("K:REQUEST_LUGGAGE", "");
     const [, toggleCateringTruck] = useSimVar("K:REQUEST_CATERING", "");
     const [, toggleJetway] = useSimVar("K:TOGGLE_JETWAY", "");
+    const { snapshot, toggleChocks, toggleAirStartUnit } = useSystems();
 
     const itemGroupStyle = { boxShadow: "2px 2px 13.5px 7px rgba(0, 0, 0, 0.1)", margin: 0 };
 
@@ -29,14 +33,18 @@ export const GroundServices: FC = () => {
                         </ItemGroup>
                     </ItemGroupContainer>
                     <ItemGroupContainer>
-                        <Label>Cargo Doors</Label>
+                        <Label>Cargo & Ground Equipment</Label>
                         <ItemGroup style={itemGroupStyle} spacing={0}>
                             <Toggle label="Cargo Fwd" enabled={cargoFwd >= 1} onClick={() => setCargoFwd(cargoFwd >= 1 ? 0 : 1)} />
+                            <Toggle label="Wheel Chocks" enabled={snapshot.chocksSet} onClick={toggleChocks} />
+                            <Toggle label="Air Start Unit (ASU)" enabled={snapshot.airStartConnected} onClick={toggleAirStartUnit} />
+                            <Toggle label="External Power 1" enabled={extPwr1 === 1} onClick={() => setExtPwr1(extPwr1 === 1 ? 0 : 1)} />
+                            <Toggle label="External Power 2" enabled={extPwr2 === 1} onClick={() => setExtPwr2(extPwr2 === 1 ? 0 : 1)} />
                         </ItemGroup>
                     </ItemGroupContainer>
                 </div>
                 <ItemGroupContainer>
-                    <Label>Services</Label>
+                    <Label>Airport Services</Label>
                     <ItemGroup style={itemGroupStyle} spacing={0}>
                         <Service name="Jetway" onRequest={() => toggleJetway(1)} />
                         <Service name="Fuel Truck" onRequest={() => toggleFuelTruck(1)} />

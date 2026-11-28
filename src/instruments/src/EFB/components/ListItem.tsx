@@ -1,5 +1,6 @@
 import React, { FC, useState, useEffect } from "react";
 import styled from "styled-components";
+import { playUiSound } from "../lib/sound";
 
 type ItemProps = { gray?: boolean; noMouseDownEffect?: boolean; grow?: boolean; onClick?: () => void; children: React.ReactNode[] | React.ReactNode };
 
@@ -23,7 +24,10 @@ export const ListItem: FC<ItemProps> = ({ gray, noMouseDownEffect, grow, onClick
             clicked={noMouseDownEffect ? false : clicked}
             grow={grow}
             onClick={() => onClick()}
-            onMouseDown={() => setClicked(true)}
+            onMouseDown={() => {
+                setClicked(true);
+                playUiSound("click");
+            }}
         >
             {children}
         </StyledItem>

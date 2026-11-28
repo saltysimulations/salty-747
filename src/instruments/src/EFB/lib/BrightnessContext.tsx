@@ -10,10 +10,15 @@ export const BrightnessProvider: FC<{ children?: ReactNode | ReactNode[] }> = ({
     const [brightness, setBrightness] = useSimVarSyncedPersistentProperty("L:SALTY_EFB_BRIGHTNESS", "enum", "SALTY_EFB_BRIGHTNESS");
 
     useEffect(() => {
-        if (!brightness) {
+        if (!brightness || brightness <= 0) {
             setBrightness(2);
+            try {
+                SimVar.SetSimVarValue("L:SALTY_EFB_BRIGHTNESS", "enum", 2);
+            } catch {
+                // ignore
+            }
         }
-    }, []);
+    }, [brightness]);
 
-    return <BrightnessContext.Provider value={{ brightness, setBrightness }}>{children}</BrightnessContext.Provider>;
+    return <BrightnessContext.Provider value={{ brightness: brightness || 2, setBrightness }}>{children}</BrightnessContext.Provider>;
 };

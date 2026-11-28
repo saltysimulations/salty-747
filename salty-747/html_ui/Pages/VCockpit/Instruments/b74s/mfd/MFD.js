@@ -27244,10 +27244,13 @@ class BingComponent extends DisplayComponent {
 /** The default resolution of the Bing Map along both horizontal and vertical axes, in pixels. */
 BingComponent.DEFAULT_RESOLUTION = 1024;
 BingComponent.DEFAULT_WEATHER_COLORS = [
-    [BingComponent.hexaToRGBAColor('#00000000'), 0.5],
-    [BingComponent.hexaToRGBAColor('#004d00ff'), 2.75],
-    [BingComponent.hexaToRGBAColor('#cb7300ff'), 12.5],
-    [BingComponent.hexaToRGBAColor('#ff0000ff'), 12.5]
+    [BingComponent.hexaToRGBAColor('#00000000'), 0.08],
+    [BingComponent.hexaToRGBAColor('#00c800ff'), 0.25],
+    [BingComponent.hexaToRGBAColor('#00ff00ff'), 0.75],
+    [BingComponent.hexaToRGBAColor('#ffee00ff'), 1.5],
+    [BingComponent.hexaToRGBAColor('#ff8c00ff'), 3.0],
+    [BingComponent.hexaToRGBAColor('#ff1414ff'), 5.5],
+    [BingComponent.hexaToRGBAColor('#ff00ffff'), 8.0]
 ];
 BingComponent.POSITION_RADIUS_INHIBIT_FRAMES = 10;
 
@@ -67996,15 +67999,43 @@ class TerrainBlock extends DisplayComponent {
  * Displays TCAS / TFC modes in cyan and amber colors at the bottom left side of the ND display.
  */
 class WeatherRadarBlock extends DisplayComponent {
+    constructor(props) {
+        super(props);
+        this.modeText = Subject.create('WX');
+        this.tiltText = Subject.create('- 2.50A');
+        this.gainText = Subject.create('CAL');
+        this.pollTimer = window.setInterval(() => {
+            let side = this.props.mfdIndex === 2 ? 'R' : 'L';
+            if (SimVar.GetSimVarValue('L:SALTY_WXR_LR', SimVarValueType.Bool) === 1) {
+                side = side === 'L' ? 'R' : 'L';
+            }
+            const modeCode = SimVar.GetSimVarValue(`L:SALTY_WXR_MODE_${side}`, SimVarValueType.Number);
+            const auto = SimVar.GetSimVarValue('L:SALTY_WXR_AUTO', SimVarValueType.Bool) === 1;
+            const gcs = SimVar.GetSimVarValue('L:SALTY_WXR_GCS', SimVarValueType.Bool) === 1;
+            const tilt = SimVar.GetSimVarValue(`L:SALTY_WXR_TILT_${side}`, SimVarValueType.Number);
+            const gain = SimVar.GetSimVarValue(`L:SALTY_WXR_GAIN_${side}`, SimVarValueType.Number);
+            const modeLabel = modeCode === 0 ? 'OFF' : modeCode === 2 ? 'WX+T' : modeCode === 3 ? 'MAP' : modeCode === 4 ? 'TEST' : modeCode === 5 ? 'TFR' : 'WX';
+            this.modeText.set(gcs ? `${modeLabel} GCS` : modeLabel);
+            const sign = tilt >= 0 ? '+ ' : '- ';
+            this.tiltText.set(`${sign}${Math.abs(tilt).toFixed(2)}${auto ? 'A' : ''}`);
+            this.gainText.set(Math.abs(gain) < 0.5 ? 'CAL' : (gain > 0 ? `+${Math.round(gain)}` : `${Math.round(gain)}`));
+        }, 250);
+    }
+    destroy() {
+        if (this.pollTimer) {
+            window.clearInterval(this.pollTimer);
+        }
+        super.destroy();
+    }
     /** @inheritdoc */
     render() {
         return (FSComponent.buildComponent("div", { class: {
                 'wxr-block-container': true,
                 'hidden': this.props.ndDataProvider.showWxr.map(x => !x),
             } },
-            FSComponent.buildComponent("div", { class: "wxr-mode" }, "WX"),
-            FSComponent.buildComponent("div", { class: "wxr-mode radar-tilt" }, "- 2.50A"),
-            FSComponent.buildComponent("div", { class: "wxr-mode radar-gain" }, "\u00A00")));
+            FSComponent.buildComponent("div", { class: "wxr-mode" }, this.modeText),
+            FSComponent.buildComponent("div", { class: "wxr-mode radar-tilt" }, this.tiltText),
+            FSComponent.buildComponent("div", { class: "wxr-mode radar-gain" }, this.gainText)));
     }
 }
 
@@ -68018,7 +68049,7 @@ class WxTerrTfcDataBlock extends DisplayComponent {
     render() {
         return (FSComponent.buildComponent("div", { class: "wx-terr-tfc-data-block-container" },
             this.props.showMapSymbolsBlock && FSComponent.buildComponent(MapSymbolsSettingBlock, { ndDataProvider: this.props.ndDataProvider }),
-            FSComponent.buildComponent(WeatherRadarBlock, { ndDataProvider: this.props.ndDataProvider }),
+            FSComponent.buildComponent(WeatherRadarBlock, { ndDataProvider: this.props.ndDataProvider, mfdIndex: this.props.mfdIndex }),
             FSComponent.buildComponent(TerrainBlock, { ndDataProvider: this.props.ndDataProvider }),
             FSComponent.buildComponent(TcasBlock, { bus: this.props.bus, ndDataProvider: this.props.ndDataProvider })));
     }
@@ -75367,7 +75398,20 @@ class EfisNdController {
     /** Handles the WXR event for the ND. */
     handleWxrEvent() {
         const terrWxState = this.settings.getSetting('terrWxState');
-        terrWxState.set(terrWxState.get() === 'WX' ? 'OFF' : 'WX');
+        const turningOn = terrWxState.get() !== 'WX';
+        if (turningOn) {
+            // If the pedestal radar panel is off (or in MAP), the glareshield
+            // WXR switch selects the WX mode instead of showing an empty layer.
+            const side = this.sideIndex === 2 ? 'R' : 'L';
+            const modeVar = `L:SALTY_WXR_MODE_${side}`;
+            const mode = SimVar.GetSimVarValue(modeVar, 'number');
+            if (mode !== 1 && mode !== 2 && mode !== 4 && mode !== 5) {
+                SimVar.SetSimVarValue(modeVar, 'number', 1);
+                const reqVar = `L:SALTY_WXR_REQ_${side}`;
+                SimVar.SetSimVarValue(reqVar, 'number', (SimVar.GetSimVarValue(reqVar, 'number') || 0) + 1);
+            }
+        }
+        terrWxState.set(turningOn ? 'WX' : 'OFF');
     }
     /** Handles the TFC event for the ND. */
     handleTfcEvent() {
@@ -75916,17 +75960,21 @@ class B748GearDataInstrument {
         const oat = this.oat.get();
         const leftWheelRpm = this.leftWheelRpm.get();
         const rightWheelRpm = this.rightWheelRpm.get();
-        const left = this.leftBrakeTemps.map(sys => {
+        const left = this.leftBrakeTemps.map((sys, idx) => {
             this.updateBrakeTemperature(sys, oat, leftWheelRpm, this.leftBrakePressure.get(), deltaTime);
-            return this.mapTemperatureToDisplayNumber(sys.value.get());
+            const saltyTemp = SimVar.GetSimVarValue(`L:SALTY_BRAKE_TEMP:${idx % 2 === 0 ? 1 : 3}`, SimVarValueType.Celsius);
+            const effectiveTemp = Math.max(sys.value.get(), saltyTemp || 0);
+            return this.mapTemperatureToDisplayNumber(effectiveTemp);
         });
         if (this.previousValues[0].some((v, i) => left[i] !== v)) {
             this.gearPub.pub('left_main_gear_brake_temps', left, true);
             this.previousValues[0] = left;
         }
-        const right = this.rightBrakeTemps.map(sys => {
+        const right = this.rightBrakeTemps.map((sys, idx) => {
             this.updateBrakeTemperature(sys, oat, rightWheelRpm, this.rightBrakePressure.get(), deltaTime);
-            return this.mapTemperatureToDisplayNumber(sys.value.get());
+            const saltyTemp = SimVar.GetSimVarValue(`L:SALTY_BRAKE_TEMP:${idx % 2 === 0 ? 2 : 4}`, SimVarValueType.Celsius);
+            const effectiveTemp = Math.max(sys.value.get(), saltyTemp || 0);
+            return this.mapTemperatureToDisplayNumber(effectiveTemp);
         });
         if (this.previousValues[1].some((v, i) => right[i] !== v)) {
             this.gearPub.pub('right_main_gear_brake_temps', right, true);
@@ -77865,14 +77913,51 @@ class B748HydraulicsDataInstrument extends BoeingHydraulicDataInstrument {
     /** @inheritdoc */
     init() {
         super.init();
-        this.mapCircuitToTopic(v => this.pub.pub('b748_hyd_pressure_1', v, true, true), 1, 5);
-        this.mapReservoirToTopic(v => this.pub.pub('b748_hyd_reservoir_1', v, true, true), 1, 5);
-        this.mapCircuitToTopic(v => this.pub.pub('b748_hyd_pressure_2', v, true, true), 2, 6);
-        this.mapReservoirToTopic(v => this.pub.pub('b748_hyd_reservoir_2', v, true, true), 2, 6);
-        this.mapCircuitToTopic(v => this.pub.pub('b748_hyd_pressure_3', v, true, true), 3, 7);
-        this.mapReservoirToTopic(v => this.pub.pub('b748_hyd_reservoir_3', v, true, true), 3, 7);
-        this.mapCircuitToTopic(v => this.pub.pub('b748_hyd_pressure_4', v, true, true), 4, 8);
-        this.mapReservoirToTopic(v => this.pub.pub('b748_hyd_reservoir_4', v, true, true), 4, 8);
+        this.saltyHydLeaks = [false, false, false, false];
+        this.saltyHydPressures = [0, 0, 0, 0];
+        this.saltyHydReservoirs = [100, 100, 100, 100];
+        this.mapCircuitToTopic(v => {
+            this.saltyHydPressures[0] = v;
+            this.pub.pub('b748_hyd_pressure_1', this.saltyHydLeaks[0] ? 0 : v, true, true);
+        }, 1, 5);
+        this.mapReservoirToTopic(v => {
+            this.saltyHydReservoirs[0] = v;
+            this.pub.pub('b748_hyd_reservoir_1', this.saltyHydLeaks[0] ? 0 : v, true, true);
+        }, 1, 5);
+        this.mapCircuitToTopic(v => {
+            this.saltyHydPressures[1] = v;
+            this.pub.pub('b748_hyd_pressure_2', this.saltyHydLeaks[1] ? 0 : v, true, true);
+        }, 2, 6);
+        this.mapReservoirToTopic(v => {
+            this.saltyHydReservoirs[1] = v;
+            this.pub.pub('b748_hyd_reservoir_2', this.saltyHydLeaks[1] ? 0 : v, true, true);
+        }, 2, 6);
+        this.mapCircuitToTopic(v => {
+            this.saltyHydPressures[2] = v;
+            this.pub.pub('b748_hyd_pressure_3', this.saltyHydLeaks[2] ? 0 : v, true, true);
+        }, 3, 7);
+        this.mapReservoirToTopic(v => {
+            this.saltyHydReservoirs[2] = v;
+            this.pub.pub('b748_hyd_reservoir_3', this.saltyHydLeaks[2] ? 0 : v, true, true);
+        }, 3, 7);
+        this.mapCircuitToTopic(v => {
+            this.saltyHydPressures[3] = v;
+            this.pub.pub('b748_hyd_pressure_4', this.saltyHydLeaks[3] ? 0 : v, true, true);
+        }, 4, 8);
+        this.mapReservoirToTopic(v => {
+            this.saltyHydReservoirs[3] = v;
+            this.pub.pub('b748_hyd_reservoir_4', this.saltyHydLeaks[3] ? 0 : v, true, true);
+        }, 4, 8);
+        this.clockSub.on('simTime').atFrequency(1).handle(() => {
+            for (let i = 0; i < 4; i++) {
+                const leak = SimVar.GetSimVarValue(`L:SALTY_HYD_LEAK_${i + 1}`, SimVarValueType.Bool) === 1;
+                if (leak !== this.saltyHydLeaks[i]) {
+                    this.saltyHydLeaks[i] = leak;
+                    this.pub.pub(`b748_hyd_pressure_${i + 1}`, leak ? 0 : this.saltyHydPressures[i], true, true);
+                    this.pub.pub(`b748_hyd_reservoir_${i + 1}`, leak ? 0 : this.saltyHydReservoirs[i], true, true);
+                }
+            }
+        });
         this.clockSub.on('simTime').atFrequency(1).handle(this.updateFluidTemperatures.bind(this));
         this.systemTemps.forEach((temp, i) => temp.sub(v => {
             this.pub.pub(`b748_hyd_temperature_${i + 1}`, MathUtils.round(v), true, true);
@@ -81114,6 +81199,56 @@ class B748AutopilotAlerts {
     }
 }
 
+/**
+ * Publishes Salty custom systems & failure alerts to the Upper EICAS CAS.
+ */
+class SaltyCasAlerts {
+    constructor(bus) {
+        this.bus = bus;
+        const registrar = new CasRegistrationManager(this.bus);
+        const defs = [
+            { id: 'salty-fire-eng-1', msg: 'FIRE ENG 1', type: AnnunciationType.Warning, check: () => SimVar.GetSimVarValue('L:SALTY_FIRE_ENG_1', SimVarValueType.Bool) === 1 || SimVar.GetSimVarValue('L:SALTY_FIRE_TEST', SimVarValueType.Bool) === 1 },
+            { id: 'salty-fire-eng-2', msg: 'FIRE ENG 2', type: AnnunciationType.Warning, check: () => SimVar.GetSimVarValue('L:SALTY_FIRE_ENG_2', SimVarValueType.Bool) === 1 || SimVar.GetSimVarValue('L:SALTY_FIRE_TEST', SimVarValueType.Bool) === 1 },
+            { id: 'salty-fire-eng-3', msg: 'FIRE ENG 3', type: AnnunciationType.Warning, check: () => SimVar.GetSimVarValue('L:SALTY_FIRE_ENG_3', SimVarValueType.Bool) === 1 || SimVar.GetSimVarValue('L:SALTY_FIRE_TEST', SimVarValueType.Bool) === 1 },
+            { id: 'salty-fire-eng-4', msg: 'FIRE ENG 4', type: AnnunciationType.Warning, check: () => SimVar.GetSimVarValue('L:SALTY_FIRE_ENG_4', SimVarValueType.Bool) === 1 || SimVar.GetSimVarValue('L:SALTY_FIRE_TEST', SimVarValueType.Bool) === 1 },
+            { id: 'salty-fire-apu', msg: 'FIRE APU', type: AnnunciationType.Warning, check: () => SimVar.GetSimVarValue('L:SALTY_APU_FIRE', SimVarValueType.Bool) === 1 || SimVar.GetSimVarValue('L:SALTY_FIRE_TEST', SimVarValueType.Bool) === 1 },
+            { id: 'salty-cabin-alt', msg: 'CABIN ALTITUDE', type: AnnunciationType.Warning, check: () => SimVar.GetSimVarValue('L:SALTY_CABIN_ALT_WARN', SimVarValueType.Bool) === 1 },
+            { id: 'salty-brakes-ovht', msg: 'BRAKES', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_BRAKE_OVERHEAT', SimVarValueType.Bool) === 1 },
+            { id: 'salty-idg-1', msg: 'ELEC DRIVE 1', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_IDG_FAULT_1', SimVarValueType.Bool) === 1 || SimVar.GetSimVarValue('L:SALTY_IDG_DISC_1', SimVarValueType.Bool) === 1 },
+            { id: 'salty-idg-2', msg: 'ELEC DRIVE 2', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_IDG_FAULT_2', SimVarValueType.Bool) === 1 || SimVar.GetSimVarValue('L:SALTY_IDG_DISC_2', SimVarValueType.Bool) === 1 },
+            { id: 'salty-idg-3', msg: 'ELEC DRIVE 3', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_IDG_FAULT_3', SimVarValueType.Bool) === 1 || SimVar.GetSimVarValue('L:SALTY_IDG_DISC_3', SimVarValueType.Bool) === 1 },
+            { id: 'salty-idg-4', msg: 'ELEC DRIVE 4', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_IDG_FAULT_4', SimVarValueType.Bool) === 1 || SimVar.GetSimVarValue('L:SALTY_IDG_DISC_4', SimVarValueType.Bool) === 1 },
+            { id: 'salty-hyd-1', msg: 'HYD PRESS SYS 1', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_HYD_LEAK_1', SimVarValueType.Bool) === 1 },
+            { id: 'salty-hyd-2', msg: 'HYD PRESS SYS 2', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_HYD_LEAK_2', SimVarValueType.Bool) === 1 },
+            { id: 'salty-hyd-3', msg: 'HYD PRESS SYS 3', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_HYD_LEAK_3', SimVarValueType.Bool) === 1 },
+            { id: 'salty-hyd-4', msg: 'HYD PRESS SYS 4', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_HYD_LEAK_4', SimVarValueType.Bool) === 1 },
+            { id: 'salty-eec-1', msg: 'EEC MODE 1', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_EEC_ALTN_1', SimVarValueType.Bool) === 1 },
+            { id: 'salty-eec-2', msg: 'EEC MODE 2', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_EEC_ALTN_2', SimVarValueType.Bool) === 1 },
+            { id: 'salty-eec-3', msg: 'EEC MODE 3', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_EEC_ALTN_3', SimVarValueType.Bool) === 1 },
+            { id: 'salty-eec-4', msg: 'EEC MODE 4', type: AnnunciationType.Caution, check: () => SimVar.GetSimVarValue('L:SALTY_EEC_ALTN_4', SimVarValueType.Bool) === 1 },
+            { id: 'salty-chocks', msg: 'WHEEL CHOCKS', type: AnnunciationType.Advisory, check: () => SimVar.GetSimVarValue('L:SALTY_WHEEL_CHOCKS', SimVarValueType.Bool) === 1 },
+            { id: 'salty-rat', msg: 'RAT UNLOCKED', type: AnnunciationType.Advisory, check: () => SimVar.GetSimVarValue('L:SALTY_RAT_DEPLOYED', SimVarValueType.Bool) === 1 },
+            { id: 'salty-util-l', msg: 'ELEC UTIL BUS L', type: AnnunciationType.Advisory, check: () => SimVar.GetSimVarValue('L:SALTY_UTILITY_PWR_L', SimVarValueType.Bool) === 1 },
+            { id: 'salty-util-r', msg: 'ELEC UTIL BUS R', type: AnnunciationType.Advisory, check: () => SimVar.GetSimVarValue('L:SALTY_UTILITY_PWR_R', SimVarValueType.Bool) === 1 },
+            { id: 'salty-gpws-flap', msg: 'GPWS FLAP OVRD', type: AnnunciationType.Advisory, check: () => SimVar.GetSimVarValue('L:SALTY_GPWS_FLAP_OVRD', SimVarValueType.Bool) === 1 },
+            { id: 'salty-gpws-gear', msg: 'GPWS GEAR OVRD', type: AnnunciationType.Advisory, check: () => SimVar.GetSimVarValue('L:SALTY_GPWS_GEAR_OVRD', SimVarValueType.Bool) === 1 },
+            { id: 'salty-gpws-terr', msg: 'GPWS TERR OVRD', type: AnnunciationType.Advisory, check: () => SimVar.GetSimVarValue('L:SALTY_GPWS_TERR_OVRD', SimVarValueType.Bool) === 1 },
+            { id: 'salty-gpws-gs', msg: 'G/S INHIBIT', type: AnnunciationType.Advisory, check: () => SimVar.GetSimVarValue('L:SALTY_GPWS_GS_INHIBIT', SimVarValueType.Bool) === 1 },
+        ];
+        const bindings = defs.map(d => {
+            registrar.register({ uuid: d.id, message: d.msg, debounceTime: 250 });
+            const subj = Subject.create(false);
+            CasAlertTransporter.create(this.bus, d.id, d.type).bind(subj, v => v);
+            return { subj, check: d.check };
+        });
+        this.bus.getSubscriber().on('simTime').atFrequency(2).handle(() => {
+            for (const b of bindings) {
+                b.subj.set(b.check());
+            }
+        });
+    }
+}
+
 var AircraftStateCrewAlertIDs;
 (function (AircraftStateCrewAlertIDs) {
     AircraftStateCrewAlertIDs["DoorAftCargo"] = "74-acstate-door-aft-cargo-open";
@@ -84132,9 +84267,9 @@ class B748Hydraulics extends DisplayPaneView {
         this.pressureDisplay3 = this.createPressureDisplaySubject();
         this.pressureDisplay4 = this.createPressureDisplaySubject();
         this.hydReservoir1 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_1').whenChangedBy(0.1), 0);
-        this.hydReservoir2 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_1').whenChangedBy(0.1), 0);
-        this.hydReservoir3 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_1').whenChangedBy(0.1), 0);
-        this.hydReservoir4 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_1').whenChangedBy(0.1), 0);
+        this.hydReservoir2 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_2').whenChangedBy(0.1), 0);
+        this.hydReservoir3 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_3').whenChangedBy(0.1), 0);
+        this.hydReservoir4 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_4').whenChangedBy(0.1), 0);
         this.reservoirDisplay1 = this.createReservoirDisplaySubject();
         this.reservoirDisplay2 = this.createReservoirDisplaySubject();
         this.reservoirDisplay3 = this.createReservoirDisplaySubject();
@@ -85159,6 +85294,14 @@ class B748NdFormatController extends BoeingMapFormatController {
         super(context, MapSystemCommon.canvasScale, currentMapFormatConfig, mfdSettings.getSetting('terrWxState'), mfdSettings.getSetting('tfcEnabled'));
         // Start with all map format layers hidden.
         this.hideAllMapFormatLayers();
+        // Salty weather-radar panel coupling (mode, gain, tilt, range palette).
+        this.mfdIndex = mfdIndex;
+        this.mfdSettings = mfdSettings;
+        this.saltyWxrSignature = '';
+        // -1 forces the first tick to apply the current panel mode after a
+        // display power cycle or a fresh instrument load.
+        this.saltyWxrLastRequest = { L: -1, R: -1 };
+        this.saltyWxrTimer = window.setInterval(this.updateSaltyWeatherRadar.bind(this), 250);
     }
     /** Hide all layers associated with map formats. */
     hideAllMapFormatLayers() {
@@ -85169,6 +85312,102 @@ class B748NdFormatController extends BoeingMapFormatController {
         for (const layerKey of allLayerKeys) {
             this.context.getLayer(layerKey).setVisible(false);
         }
+    }
+
+    /**
+     * Applies the Salty weather-radar control panel to the Bing weather layer.
+     *
+     * MSFS/Bing exposes mode + arc + a colour/rate table. True antenna tilt and
+     * gain are not available, so they are folded into the precipitation-rate
+     * thresholds (higher gain / down tilt make weaker returns visible). The
+     * palette is also range dependent: close in it resolves weak cells, far out
+     * it keeps only significant returns.
+     */
+    updateSaltyWeatherRadar() {
+        if (!this.weatherModule) {
+            return;
+        }
+        // MFD 1 is the captain's (left) ND, MFD 2 the first officer's (right).
+        // MFD 3/4 are EICAS displays and do not build an ND map controller.
+        let side = this.mfdIndex === 2 ? 'R' : 'L';
+        if (SimVar.GetSimVarValue('L:SALTY_WXR_LR', 'Bool') === 1) {
+            side = side === 'L' ? 'R' : 'L';
+        }
+        const mode = SimVar.GetSimVarValue(`L:SALTY_WXR_MODE_${side}`, 'Number');
+        const gain = SimVar.GetSimVarValue(`L:SALTY_WXR_GAIN_${side}`, 'Number');
+        const tilt = SimVar.GetSimVarValue(`L:SALTY_WXR_TILT_${side}`, 'Number');
+        const gcs = SimVar.GetSimVarValue('L:SALTY_WXR_GCS', 'Bool') === 1;
+        const request = SimVar.GetSimVarValue(`L:SALTY_WXR_REQ_${side}`, 'Number');
+        const enabled = mode === 1 || mode === 2 || mode === 4 || mode === 5;
+        const terrWxState = this.mfdSettings.getSetting('terrWxState');
+
+        // The WXR panel buttons set a mode and bump a request counter. The
+        // EFIS WXR button can still toggle the weather layer independently;
+        // we only touch the layer when the radar panel asks for a change.
+        if (request !== this.saltyWxrLastRequest[side]) {
+            this.saltyWxrLastRequest[side] = request;
+            if (enabled && terrWxState.get() !== 'WX') {
+                terrWxState.set('WX');
+            }
+            else if (!enabled && terrWxState.get() === 'WX') {
+                terrWxState.set('OFF');
+            }
+        }
+
+        // Hard gate: with the pedestal panel OFF (mode 0) or in MAP (mode 3),
+        // never leave the weather layer visible over the navigation map.
+        if (!enabled && terrWxState.get() === 'WX') {
+            terrWxState.set('OFF');
+        }
+
+        let range = 10;
+        try {
+            range = Number(this.mfdSettings ? this.mfdSettings.getSetting('mapRange').get() : 10);
+        }
+        catch (e) {
+            range = 10;
+        }
+        if (!isFinite(range) || range <= 0) {
+            range = 10;
+        }
+
+        const rangeScale = range <= 10 ? 0.55 : range <= 20 ? 0.75 : range <= 40 ? 1.0 : range <= 80 ? 1.3 : 1.6;
+        // Higher gain / down tilt lower the precipitation-rate thresholds,
+        // which makes weaker returns visible (the closest MSFS equivalent).
+        const gainFactor = 1 - gain * 0.06;
+        const tiltFactor = 1 + tilt * 0.012;
+        let factor = rangeScale * gainFactor * tiltFactor;
+        // GCS (ground clutter suppression) raises the threshold slightly so
+        // weak clutter-like returns drop out without hiding the whole radar.
+        if (gcs) {
+            factor *= 1.15;
+        }
+        // The MSFS weather layer has no synthetic test pattern. TEST makes the
+        // real returns more sensitive so the palette/lamps can be verified.
+        if (mode === 4) {
+            factor *= 0.5;
+        }
+        factor = Math.max(0.2, Math.min(2.5, factor));
+
+        const signature = `${mode}|${enabled ? 1 : 0}|${gcs ? 1 : 0}|${factor.toFixed(3)}`;
+        // Exposed for the in-sim weather-radar test page and pilot reports.
+        window.__SALTY_WXR_STATE = { side, mode, gain, tilt, gcs, range, factor, enabled };
+        if (this.saltyWxrSignature === signature) {
+            return;
+        }
+        this.saltyWxrSignature = signature;
+        this.weatherModule.weatherRadarMode.set(enabled ? EWeatherRadar.HORIZONTAL : EWeatherRadar.OFF);
+        const rates = [0.08, 0.25, 0.75, 1.5, 3.0, 5.5, 8.0].map(function (r) { return r * factor; });
+
+        this.weatherModule.weatherRadarColors.set([
+            [BingComponent.hexaToRGBAColor('#00000000'), rates[0]],
+            [BingComponent.hexaToRGBAColor('#00c800ff'), rates[1]],
+            [BingComponent.hexaToRGBAColor('#00ff00ff'), rates[2]],
+            [BingComponent.hexaToRGBAColor('#ffee00ff'), rates[3]],
+            [BingComponent.hexaToRGBAColor('#ff8c00ff'), rates[4]],
+            [BingComponent.hexaToRGBAColor('#ff1414ff'), rates[5]],
+            [BingComponent.hexaToRGBAColor('#ff00ffff'), rates[6]]
+        ]);
     }
 }
 
@@ -85751,7 +85990,7 @@ class NdInformation extends DisplayComponent {
             FSComponent.buildComponent(AircraftTrack, { bus: this.props.bus, ndDataProvider: this.props.ndDataProvider }),
             FSComponent.buildComponent(TcasAdvisoryStatus, { bus: this.props.bus, tcasOffScaleStatus: this.props.offScaleTcasAlertLevel, ndDataProvider: this.props.ndDataProvider }),
             FSComponent.buildComponent("div", { class: "nd-information-lower-section" },
-                FSComponent.buildComponent(WxTerrTfcDataBlock, { bus: this.props.bus, ndDataProvider: this.props.ndDataProvider, showMapSymbolsBlock: true }),
+                FSComponent.buildComponent(WxTerrTfcDataBlock, { bus: this.props.bus, ndDataProvider: this.props.ndDataProvider, showMapSymbolsBlock: true, mfdIndex: this.props.mfdIndex }),
                 FSComponent.buildComponent(VorDisplay, { bus: this.props.bus, ndDataProvider: this.props.ndDataProvider, fmcPositionUpdateStatus: Subject.create('GPS'), fmcIrsUpdateStatus: Subject.create('IRS(3)') }),
                 FSComponent.buildComponent(AdfDisplay, { bus: this.props.bus, ndDataProvider: this.props.ndDataProvider }),
                 FSComponent.buildComponent(MapNavigationPerformance, { bus: this.props.bus, ndDataProvider: this.props.ndDataProvider, verticalDeviationDataProvider: this.props.verticalDeviationDataProvider, lineThickness: 4, fontSize: 22, marginBottom: 90, scaleRatio: 0.76 }),
@@ -85908,9 +86147,9 @@ class B748Status extends DisplayPaneView {
         this.pressureDisplay3 = this.createPressureDisplaySubject();
         this.pressureDisplay4 = this.createPressureDisplaySubject();
         this.hydReservoir1 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_1').whenChangedBy(0.1), 0);
-        this.hydReservoir2 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_1').whenChangedBy(0.1), 0);
-        this.hydReservoir3 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_1').whenChangedBy(0.1), 0);
-        this.hydReservoir4 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_1').whenChangedBy(0.1), 0);
+        this.hydReservoir2 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_2').whenChangedBy(0.1), 0);
+        this.hydReservoir3 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_3').whenChangedBy(0.1), 0);
+        this.hydReservoir4 = ConsumerSubject.create(this.b748HydSystemSub.on('b748_hyd_reservoir_4').whenChangedBy(0.1), 0);
         this.reservoirDisplay1 = this.createReservoirDisplaySubject();
         this.reservoirDisplay2 = this.createReservoirDisplaySubject();
         this.reservoirDisplay3 = this.createReservoirDisplaySubject();
@@ -86261,6 +86500,7 @@ class WTB748MfdInstrument extends WTB748FsInstrument {
             new VnavAlerts(this.bus);
             new IrsAlerts(this.bus);
             new B748AutopilotAlerts(this.bus);
+            new SaltyCasAlerts(this.bus);
             new AirConAlerts(this.bus);
             new FuelCrewAlerts(this.bus, this.config);
             new ChecklistCrewAlerts(this.bus, this.boeingChecklistRepo, this.activeRoutePerformancePlan);
